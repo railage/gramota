@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .service-container { fill: #ffffff; stroke: #000000; stroke-width: 1.2; rx: 4; }
+      .service-header { fill: #f0f0f0; stroke: #000000; stroke-width: 1.2; }
+      .service-title { font-family: 'Times New Roman', serif; font-size: 12px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .service-sub { font-family: 'Times New Roman', serif; font-size: 10px; fill: #444444; text-anchor: middle; }
+      .module-box { fill: #fafafa; stroke: #000000; stroke-width: 1; rx: 3; }
+      .module-title { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; }
+      .module-item { font-family: 'Times New Roman', serif; font-size: 10px; fill: #222222; }
+      .bus-line { stroke: #000000; stroke-width: 1.5; }
+      .arrow-line { stroke: #000000; stroke-width: 1.2; marker-end: url(#arr-m); }
+      .bi-arrow { stroke: #000000; stroke-width: 1.2; marker-start: url(#arr-m-rev); marker-end: url(#arr-m); }
+      .bus-text { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .tag-port { font-family: 'Times New Roman', serif; font-size: 10px; fill: #000000; font-weight: bold; }
+    </style>
+    <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#000000" />
+    </marker>
+    <marker id="arr-m-rev" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 10 1 L 1 5 L 10 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="480" y="30" class="title">Рисунок 6 — Микросервисная архитектура и топология взаимодействия модулей</text>
+
+  <!-- СЕРВИС 1: Frontend Service -->
+  <g transform="translate(50, 60)">
+    <rect width="250" height="230" class="service-container" />
+    <rect width="250" height="34" class="service-header" />
+    <text x="125" y="16" class="service-title">Frontend SPA Service</text>
+    <text x="125" y="28" class="service-sub">React 19 • Node / Vite Server</text>
+
+    <g transform="translate(15, 45)">
+      <rect width="220" height="170" class="module-box" />
+      <text x="12" y="20" class="module-title">Компоненты сервиса:</text>
+      <text x="12" y="40" class="module-item">• Vite Dev / Preview Server</text>
+      <text x="12" y="60" class="module-item">• Хост: localhost:5173</text>
+      <text x="12" y="80" class="module-item">• Маршрутизация: React Router v7</text>
+      <text x="12" y="100" class="module-item">• Стили: Frosted Glass CSS</text>
+      <text x="12" y="120" class="module-item">• Клиентский API: fetch / JSON</text>
+      <text x="12" y="140" class="module-item">• Управление состоянием (State)</text>
+      <text x="12" y="160" class="module-item">• Fallback Offline Engine</text>
+    </g>
+  </g>
+
+  <!-- СЕРВИС 2: API Gateway & Router -->
+  <g transform="translate(355, 60)">
+    <rect width="250" height="230" class="service-container" />
+    <rect width="250" height="34" class="service-header" />
+    <text x="125" y="16" class="service-title">Backend API Gateway</text>
+    <text x="125" y="28" class="service-sub">FastAPI • ASGI Uvicorn</text>
+
+    <g transform="translate(15, 45)">
+      <rect width="220" height="170" class="module-box" />
+      <text x="12" y="20" class="module-title">Функции шлюза:</text>
+      <text x="12" y="40" class="module-item">• Хост: 127.0.0.1:8000</text>
+      <text x="12" y="60" class="module-item">• CORS Middleware (Кросс-домен)</text>
+      <text x="12" y="80" class="module-item">• Валидация Pydantic CheckRequest</text>
+      <text x="12" y="100" class="module-item">• OpenAPI / Swagger спецификация</text>
+      <text x="12" y="120" class="module-item">• Эндпоинты: /api/check, /health</text>
+      <text x="12" y="140" class="module-item">• Эндпоинты: /api/dictionary</text>
+      <text x="12" y="160" class="module-item">• Эндпоинты: /api/history</text>
+    </g>
+  </g>
+
+  <!-- СЕРВИС 3: Core NLP Worker -->
+  <g transform="translate(660, 60)">
+    <rect width="250" height="230" class="service-container" />
+    <rect width="250" height="34" class="service-header" />
+    <text x="125" y="16" class="service-title">Core NLP Computing Worker</text>
+    <text x="125" y="28" class="service-sub">Алгоритмическое ядро Python</text>
+
+    <g transform="translate(15, 45)">
+      <rect width="220" height="170" class="module-box" />
+      <text x="12" y="20" class="module-title">Алгоритмические задачи:</text>
+      <text x="12" y="40" class="module-item">• Модуль: levenshtein.py</text>
+      <text x="12" y="60" class="module-item">• Регулярный токенизатор слов</text>
+      <text x="12" y="80" class="module-item">• Алгоритм Вагнера-Фишера</text>
+      <text x="12" y="100" class="module-item">• Матрица расстояний O(M*N)</text>
+      <text x="12" y="120" class="module-item">• Фильтрация кандидатов (d &lt;= 2)</text>
+      <text x="12" y="140" class="module-item">• Хранение регистра букв</text>
+      <text x="12" y="160" class="module-item">• Вычисление скорости (мс)</text>
+    </g>
+  </g>
+
+  <!-- СВЯЗИ МЕЖДУ ВЕРХНИМИ СЕРВИСАМИ -->
+  <line x1="300" y1="170" x2="355" y2="170" class="bi-arrow" />
+  <text x="328" y="155" class="tag-port">REST</text>
+  <text x="328" y="166" class="tag-port">JSON</text>
+
+  <line x1="605" y1="170" x2="660" y2="170" class="bi-arrow" />
+  <text x="633" y="155" class="tag-port">Python</text>
+  <text x="633" y="166" class="tag-port">Call</text>
+
+  <!-- ШИНА ДАННЫХ И ХРАНИЛИЩА (НИЖНИЙ УРОВЕНЬ) -->
+  <g transform="translate(200, 340)">
+    <rect width="260" height="230" class="service-container" />
+    <rect width="260" height="34" class="service-header" />
+    <text x="130" y="16" class="service-title">Database Storage Service</text>
+    <text x="130" y="28" class="service-sub">Встраиваемая СУБД SQLite</text>
+
+    <g transform="translate(15, 45)">
+      <rect width="230" height="170" class="module-box" />
+      <text x="12" y="20" class="module-title">Табличные сущности (3NF):</text>
+      <text x="12" y="42" class="module-item">• Файл БД: gramota.db</text>
+      <text x="12" y="64" class="module-item">• Таблица users (Пользователи)</text>
+      <text x="12" y="86" class="module-item">• Таблица user_dictionary (Словарь)</text>
+      <text x="12" y="108" class="module-item">• Таблица check_sessions (Журнал)</text>
+      <text x="12" y="130" class="module-item">• Таблица error_logs (Ошибки)</text>
+      <text x="12" y="152" class="module-item">• Целостность внешних ключей (FK)</text>
+    </g>
+  </g>
+
+  <!-- СЕРВИС СЛОВАРЯ -->
+  <g transform="translate(500, 340)">
+    <rect width="260" height="230" class="service-container" />
+    <rect width="260" height="34" class="service-header" />
+    <text x="130" y="16" class="service-title">Dictionary Cache Service</text>
+    <text x="130" y="28" class="service-sub">Нормативная лексическая база</text>
+
+    <g transform="translate(15, 45)">
+      <rect width="230" height="170" class="module-box" />
+      <text x="12" y="20" class="module-title">Структуры данных памяти:</text>
+      <text x="12" y="42" class="module-item">• Файл: russian_words.txt</text>
+      <text x="12" y="64" class="module-item">• 56 000+ нормализованных лексем</text>
+      <text x="12" y="86" class="module-item">• Множество BASE_DICTIONARY Set O(1)</text>
+      <text x="12" y="108" class="module-item">• Индекс по длине слова WORDS_BY_LEN</text>
+      <text x="12" y="130" class="module-item">• Изоляция от внешних серверов</text>
+      <text x="12" y="152" class="module-item">• Мгновенный отклик поиска: &lt; 0.1 мс</text>
+    </g>
+  </g>
+
+  <!-- СВЯЗИ К ХРАНИЛИЩАМ -->
+  <line x1="480" y1="290" x2="330" y2="340" class="arrow-line" />
+  <line x1="785" y1="290" x2="630" y2="340" class="arrow-line" />
+</svg>

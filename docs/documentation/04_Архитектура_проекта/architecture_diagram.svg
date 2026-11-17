@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .tier-box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; stroke-dasharray: 5 4; rx: 4; }
+      .tier-title { font-family: 'Times New Roman', serif; font-size: 13px; font-weight: bold; fill: #000000; }
+      .block { fill: #fafafa; stroke: #000000; stroke-width: 1.2; rx: 3; }
+      .block-header { fill: #f0f0f0; stroke: #000000; stroke-width: 1.2; }
+      .block-title { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .block-item { font-family: 'Times New Roman', serif; font-size: 10px; fill: #222222; }
+      .conn-line { stroke: #000000; stroke-width: 1.2; marker-end: url(#arr-s); }
+      .bi-line { stroke: #000000; stroke-width: 1.2; marker-start: url(#arr-s-rev); marker-end: url(#arr-s); }
+      .conn-text { font-family: 'Times New Roman', serif; font-size: 10px; fill: #000000; text-anchor: middle; }
+    </style>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#000000" />
+    </marker>
+    <marker id="arr-s-rev" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 10 1 L 1 5 L 10 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="480" y="30" class="title">Рисунок 4 — Трехуровневая архитектура программного комплекса (Gramota)</text>
+
+  <!-- 1. УРОВЕНЬ ПРЕДСТАВЛЕНИЯ (CLIENT TIER) -->
+  <g transform="translate(40, 55)">
+    <rect width="250" height="520" class="tier-box" />
+    <text x="15" y="24" class="tier-title">Уровень представления (Client Tier)</text>
+
+    <!-- SPA React -->
+    <g transform="translate(15, 45)">
+      <rect width="220" height="130" class="block" />
+      <rect width="220" height="24" class="block-header" />
+      <text x="110" y="16" class="block-title">Single Page Application (SPA)</text>
+      <text x="12" y="42" class="block-item">• React 19 (Hooks, Concurrent)</text>
+      <text x="12" y="60" class="block-item">• React Router v7 (6 маршрутов)</text>
+      <text x="12" y="78" class="block-item">• Vite 8 Bundler (HMR / ESBuild)</text>
+      <text x="12" y="96" class="block-item">• Apple Frosted Glass UI Styles</text>
+      <text x="12" y="114" class="block-item">• Локальное кэширование стейта</text>
+    </g>
+
+    <!-- UI Компоненты -->
+    <g transform="translate(15, 195)">
+      <rect width="220" height="140" class="block" />
+      <rect width="220" height="24" class="block-header" />
+      <text x="110" y="16" class="block-title">UI Модули представления</text>
+      <text x="12" y="42" class="block-item">• Header &amp; UserProfile (Кабинет)</text>
+      <text x="12" y="60" class="block-item">• TextEditor (10k символов)</text>
+      <text x="12" y="78" class="block-item">• ErrorCardsStack (Замена d&lt;=2)</text>
+      <text x="12" y="96" class="block-item">• DictionaryChips (Словарь)</text>
+      <text x="12" y="114" class="block-item">• HistoryTable (Сессии аудита)</text>
+    </g>
+
+    <!-- Сервисный слой API -->
+    <g transform="translate(15, 355)">
+      <rect width="220" height="130" class="block" />
+      <rect width="220" height="24" class="block-header" />
+      <text x="110" y="16" class="block-title">Сервисный слой клиента</text>
+      <text x="12" y="42" class="block-item">• services/api.js (HTTP fetch)</text>
+      <text x="12" y="60" class="block-item">• Обработка Loading / Error</text>
+      <text x="12" y="78" class="block-item">• Fallback Offline Engine</text>
+      <text x="12" y="96" class="block-item">• Сериализация JSON DTO</text>
+      <text x="12" y="114" class="block-item">• Синхронизация словаря</text>
+    </g>
+  </g>
+
+  <!-- СВЯЗЬ CLIENT <-> APPLICATION -->
+  <line x1="290" y1="315" x2="350" y2="315" class="bi-line" />
+  <text x="320" y="295" class="conn-text">REST API</text>
+  <text x="320" y="308" class="conn-text">HTTP / JSON</text>
+  <text x="320" y="335" class="conn-text">CORS Enabled</text>
+
+  <!-- 2. УРОВЕНЬ БИЗНЕС-ЛОГИКИ (APPLICATION TIER) -->
+  <g transform="translate(355, 55)">
+    <rect width="260" height="520" class="tier-box" />
+    <text x="15" y="24" class="tier-title">Уровень бизнес-логики (Application Tier)</text>
+
+    <!-- FastAPI Router -->
+    <g transform="translate(15, 45)">
+      <rect width="230" height="130" class="block" />
+      <rect width="230" height="24" class="block-header" />
+      <text x="115" y="16" class="block-title">FastAPI REST Microservice</text>
+      <text x="12" y="42" class="block-item">• ASGI-сервер Uvicorn (порт 8000)</text>
+      <text x="12" y="60" class="block-item">• Pydantic v2 (Валидация типов)</text>
+      <text x="12" y="78" class="block-item">• OpenAPI / Swagger UI (/docs)</text>
+      <text x="12" y="96" class="block-item">• POST /api/check (Анализ текста)</text>
+      <text x="12" y="114" class="block-item">• CRUD /api/dictionary, /api/history</text>
+    </g>
+
+    <!-- Алгоритмическое ядро -->
+    <g transform="translate(15, 195)">
+      <rect width="230" height="140" class="block" />
+      <rect width="230" height="24" class="block-header" />
+      <text x="115" y="16" class="block-title">Core NLP Engine</text>
+      <text x="12" y="42" class="block-item">• Токенизатор регулярных выражений</text>
+      <text x="12" y="60" class="block-item">• Алгоритм Вагнера — Фишера</text>
+      <text x="12" y="78" class="block-item">• Левенштейн O(M*N) матрица</text>
+      <text x="12" y="96" class="block-item">• Индексация длины слов WORDS_BY_LEN</text>
+      <text x="12" y="114" class="block-item">• Ранжирование кандидатов (d &lt;= 2)</text>
+    </g>
+
+    <!-- Модуль доступа к данным -->
+    <g transform="translate(15, 355)">
+      <rect width="230" height="130" class="block" />
+      <rect width="230" height="24" class="block-header" />
+      <text x="115" y="16" class="block-title">Data Access Layer (database.py)</text>
+      <text x="12" y="42" class="block-item">• Пул соединений sqlite3</text>
+      <text x="12" y="60" class="block-item">• PRAGMA foreign_keys = ON</text>
+      <text x="12" y="78" class="block-item">• Автосохранение сессий проверок</text>
+      <text x="12" y="96" class="block-item">• Управление транзакциями ACID</text>
+      <text x="12" y="114" class="block-item">• Row Factory маппинг колонок</text>
+    </g>
+  </g>
+
+  <!-- СВЯЗЬ APPLICATION <-> DATA -->
+  <line x1="615" y1="315" x2="675" y2="315" class="bi-line" />
+  <text x="645" y="295" class="conn-text">SQL Queries</text>
+  <text x="645" y="308" class="conn-text">CRUD I/O</text>
+  <text x="645" y="335" class="conn-text">File System</text>
+
+  <!-- 3. УРОВЕНЬ ДАННЫХ (DATA TIER) -->
+  <g transform="translate(680, 55)">
+    <rect width="240" height="520" class="tier-box" />
+    <text x="15" y="24" class="tier-title">Уровень данных (Data Tier)</text>
+
+    <!-- Реляционная БД SQLite -->
+    <g transform="translate(15, 45)">
+      <rect width="210" height="200" class="block" />
+      <rect width="210" height="24" class="block-header" />
+      <text x="105" y="16" class="block-title">Реляционная СУБД SQLite</text>
+      <text x="12" y="42" class="block-item">• gramota.db (Файл БД)</text>
+      <text x="12" y="62" class="block-item">• Таблица: users (Учетные записи)</text>
+      <text x="12" y="82" class="block-item">• Таблица: user_dictionary (Словарь)</text>
+      <text x="12" y="102" class="block-item">• Таблица: check_sessions (Журнал)</text>
+      <text x="12" y="122" class="block-item">• Таблица: error_logs (Дефекты)</text>
+      <text x="12" y="142" class="block-item">• Реляционные связи 1 : M</text>
+      <text x="12" y="162" class="block-item">• Персистентность без сервера СУБД</text>
+      <text x="12" y="182" class="block-item">• Каскадное удаление (CASCADE)</text>
+    </g>
+
+    <!-- Нормативный словарь лексем -->
+    <g transform="translate(15, 265)">
+      <rect width="210" height="220" class="block" />
+      <rect width="210" height="24" class="block-header" />
+      <text x="105" y="16" class="block-title">Лексикографическая база</text>
+      <text x="12" y="42" class="block-item">• russian_words.txt (Словарь)</text>
+      <text x="12" y="64" class="block-item">• 56 000+ верифицированных лексем</text>
+      <text x="12" y="86" class="block-item">• BASE_DICTIONARY Set O(1)</text>
+      <text x="12" y="108" class="block-item">• Индексация по числу букв</text>
+      <text x="12" y="130" class="block-item">• Отсутствие сетевых зависимостей</text>
+      <text x="12" y="152" class="block-item">• Полная изоляция от облаков</text>
+      <text x="12" y="174" class="block-item">• Время загрузки ядра: &lt; 80 мс</text>
+      <text x="12" y="196" class="block-item">• 100% защита от утечек данных</text>
+    </g>
+  </g>
+</svg>

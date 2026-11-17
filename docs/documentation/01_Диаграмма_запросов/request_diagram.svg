@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; rx: 4; }
+      .header-box { fill: #f5f5f5; stroke: #000000; stroke-width: 1.2; }
+      .actor-title { font-family: 'Times New Roman', serif; font-size: 12px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .actor-sub { font-family: 'Times New Roman', serif; font-size: 10px; fill: #444444; text-anchor: middle; }
+      .lifeline { stroke: #000000; stroke-width: 1; stroke-dasharray: 4 4; }
+      .call-line { stroke: #000000; stroke-width: 1.2; marker-end: url(#arrow-solid); }
+      .ret-line { stroke: #000000; stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#arrow-open); }
+      .msg-text { font-family: 'Times New Roman', serif; font-size: 11px; fill: #000000; }
+      .note-box { fill: #fafafa; stroke: #000000; stroke-width: 0.8; stroke-dasharray: 3 3; }
+      .note-text { font-family: 'Times New Roman', serif; font-size: 10px; fill: #222222; }
+    </style>
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#000000" />
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9" stroke="#000000" stroke-width="1.2" fill="none" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="480" y="30" class="title">Рисунок 1 — Диаграмма HTTP-запросов и REST API обмена (Gramota)</text>
+
+  <!-- Участники обмена -->
+  <g transform="translate(40, 55)">
+    <rect width="150" height="42" class="box" />
+    <text x="75" y="20" class="actor-title">Пользователь (UI)</text>
+    <text x="75" y="34" class="actor-sub">Web-браузер</text>
+    <line x1="75" y1="42" x2="75" y2="520" class="lifeline" />
+  </g>
+
+  <g transform="translate(260, 55)">
+    <rect width="170" height="42" class="box" />
+    <text x="85" y="20" class="actor-title">Frontend SPA (React 19)</text>
+    <text x="85" y="34" class="actor-sub">localhost:5173</text>
+    <line x1="85" y1="42" x2="85" y2="520" class="lifeline" />
+  </g>
+
+  <g transform="translate(500, 55)">
+    <rect width="180" height="42" class="box" />
+    <text x="90" y="20" class="actor-title">Backend API (FastAPI)</text>
+    <text x="90" y="34" class="actor-sub">127.0.0.1:8000</text>
+    <line x1="90" y1="42" x2="90" y2="520" class="lifeline" />
+  </g>
+
+  <g transform="translate(750, 55)">
+    <rect width="160" height="42" class="box" />
+    <text x="80" y="20" class="actor-title">Database &amp; Dictionary</text>
+    <text x="80" y="34" class="actor-sub">SQLite + 56k Words</text>
+    <line x1="80" y1="42" x2="80" y2="520" class="lifeline" />
+  </g>
+
+  <!-- Шаг 1: Инициализация и загрузка словаря -->
+  <line x1="345" y1="130" x2="585" y2="130" class="call-line" />
+  <text x="365" y="122" class="msg-text">1: GET /api/dictionary?user_id=1</text>
+
+  <line x1="590" y1="145" x2="825" y2="145" class="call-line" />
+  <text x="610" y="140" class="msg-text">SELECT word FROM user_dictionary</text>
+
+  <line x1="825" y1="165" x2="595" y2="165" class="ret-line" />
+  <line x1="585" y1="180" x2="350" y2="180" class="ret-line" />
+  <text x="365" y="174" class="msg-text">200 OK {"words": ["КНИТУ", "ПМИ", ...]}</text>
+
+  <!-- Шаг 2: Ввод текста и клик "Проверить" -->
+  <line x1="115" y1="220" x2="340" y2="220" class="call-line" />
+  <text x="135" y="212" class="msg-text">2: Ввод текста + клик «Проверить текст»</text>
+
+  <!-- Шаг 3: POST /api/check -->
+  <line x1="345" y1="260" x2="585" y2="260" class="call-line" />
+  <text x="365" y="252" class="msg-text">3: POST /api/check {"text": "...", "mode": "fast"}</text>
+
+  <!-- Шаг 4: Расчет Вагнера-Фишера и сохранение в SQLite -->
+  <line x1="590" y1="290" x2="825" y2="290" class="call-line" />
+  <text x="605" y="284" class="msg-text">4: Wagner-Fischer O(M*N) + INSERT check_sessions</text>
+
+  <line x1="825" y1="325" x2="595" y2="325" class="ret-line" />
+  <text x="620" y="320" class="msg-text">session_id = 42, error_logs inserted</text>
+
+  <!-- Шаг 5: Ответ JSON с карточками ошибок -->
+  <line x1="585" y1="360" x2="350" y2="360" class="ret-line" />
+  <text x="365" y="352" class="msg-text">5: 200 OK {"errors_count": 3, "errors": [...]}</text>
+
+  <line x1="345" y1="390" x2="120" y2="390" class="ret-line" />
+  <text x="135" y="382" class="msg-text">6: Отрисовка стека ошибок и подсветок</text>
+
+  <!-- Шаг 6: Запрос журнала истории -->
+  <line x1="115" y1="440" x2="340" y2="440" class="call-line" />
+  <text x="135" y="432" class="msg-text">7: Переход на страницу «История»</text>
+
+  <line x1="345" y1="465" x2="585" y2="465" class="call-line" />
+  <text x="365" y="457" class="msg-text">8: GET /api/history?user_id=1</text>
+
+  <line x1="585" y1="495" x2="350" y2="495" class="ret-line" />
+  <text x="365" y="487" class="msg-text">9: 200 OK {"history": [{"id": 42, "words": 9, ...}]}</text>
+
+  <!-- Примечание снизу -->
+  <g transform="translate(40, 545)">
+    <rect width="880" height="50" class="note-box" />
+    <text x="15" y="20" class="note-text"><tspan font-weight="bold">Примечание:</tspan> Все транзакции выполняются в асинхронном неблокирующем режиме по спецификации OpenAPI 3.1.</text>
+    <text x="15" y="38" class="note-text">В случае сбоя или отключения серверного процесса клиентский интерфейс активирует встроенный автономный fallback-движок.</text>
+  </g>
+</svg>

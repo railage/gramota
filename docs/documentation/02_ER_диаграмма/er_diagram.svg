@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 16px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; }
+      .header-box { fill: #f2f2f2; stroke: #000000; stroke-width: 1.2; }
+      .table-title { font-family: 'Times New Roman', serif; font-size: 13px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .field-pk { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; }
+      .field-name { font-family: 'Times New Roman', serif; font-size: 11px; fill: #000000; }
+      .field-type { font-family: 'Times New Roman', serif; font-size: 11px; fill: #333333; }
+      .divider { stroke: #000000; stroke-width: 1; }
+      .line { stroke: #000000; stroke-width: 1.2; fill: none; }
+      .rel-text { font-family: 'Times New Roman', serif; font-size: 11px; fill: #000000; }
+    </style>
+    <marker id="crow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 8 5 L 0 10" stroke="#000000" stroke-width="1.2" fill="none" />
+    </marker>
+  </defs>
+
+  <!-- Белый фон -->
+  <rect width="100%" height="100%" class="bg" />
+
+  <!-- Заголовок схемы -->
+  <text x="480" y="32" class="title">Рисунок 3.4 — Концептуальная ER-диаграмма базы данных (SQLite)</text>
+
+  <!-- ТАБЛИЦА 1: users -->
+  <g transform="translate(60, 60)">
+    <rect width="250" height="200" class="box" />
+    <rect width="250" height="28" class="header-box" />
+    <text x="125" y="19" class="table-title">users</text>
+    <line x1="0" y1="28" x2="250" y2="28" class="divider" />
+
+    <text x="10" y="48" class="field-pk">id (PK)</text>
+    <text x="160" y="48" class="field-type">INTEGER</text>
+
+    <text x="10" y="72" class="field-name">email</text>
+    <text x="160" y="72" class="field-type">VARCHAR(255)</text>
+
+    <text x="10" y="96" class="field-name">password_hash</text>
+    <text x="160" y="96" class="field-type">VARCHAR(255)</text>
+
+    <text x="10" y="120" class="field-name">full_name</text>
+    <text x="160" y="120" class="field-type">VARCHAR(100)</text>
+
+    <text x="10" y="144" class="field-name">role</text>
+    <text x="160" y="144" class="field-type">VARCHAR(50)</text>
+
+    <text x="10" y="168" class="field-name">created_at</text>
+    <text x="160" y="168" class="field-type">DATETIME</text>
+
+    <text x="10" y="192" class="field-name">last_login</text>
+    <text x="160" y="192" class="field-type">DATETIME</text>
+  </g>
+
+  <!-- ТАБЛИЦА 2: user_dictionary -->
+  <g transform="translate(60, 360)">
+    <rect width="250" height="150" class="box" />
+    <rect width="250" height="28" class="header-box" />
+    <text x="125" y="19" class="table-title">user_dictionary</text>
+    <line x1="0" y1="28" x2="250" y2="28" class="divider" />
+
+    <text x="10" y="48" class="field-pk">id (PK)</text>
+    <text x="160" y="48" class="field-type">INTEGER</text>
+
+    <text x="10" y="74" class="field-name">user_id (FK)</text>
+    <text x="160" y="74" class="field-type">INTEGER</text>
+
+    <text x="10" y="100" class="field-name">word</text>
+    <text x="160" y="100" class="field-type">VARCHAR(100)</text>
+
+    <text x="10" y="124" class="field-name">category</text>
+    <text x="160" y="124" class="field-type">VARCHAR(50)</text>
+
+    <text x="10" y="146" class="field-name">added_at</text>
+    <text x="160" y="146" class="field-type">DATETIME</text>
+  </g>
+
+  <!-- ТАБЛИЦА 3: check_sessions -->
+  <g transform="translate(480, 60)">
+    <rect width="270" height="224" class="box" />
+    <rect width="270" height="28" class="header-box" />
+    <text x="135" y="19" class="table-title">check_sessions</text>
+    <line x1="0" y1="28" x2="270" y2="28" class="divider" />
+
+    <text x="10" y="48" class="field-pk">id (PK)</text>
+    <text x="170" y="48" class="field-type">INTEGER</text>
+
+    <text x="10" y="72" class="field-name">user_id (FK)</text>
+    <text x="170" y="72" class="field-type">INTEGER</text>
+
+    <text x="10" y="96" class="field-name">raw_text</text>
+    <text x="170" y="96" class="field-type">TEXT</text>
+
+    <text x="10" y="120" class="field-name">char_count</text>
+    <text x="170" y="120" class="field-type">INTEGER</text>
+
+    <text x="10" y="144" class="field-name">word_count</text>
+    <text x="170" y="144" class="field-type">INTEGER</text>
+
+    <text x="10" y="168" class="field-name">mode</text>
+    <text x="170" y="168" class="field-type">VARCHAR(20)</text>
+
+    <text x="10" y="192" class="field-name">exec_time_ms</text>
+    <text x="170" y="192" class="field-type">FLOAT</text>
+
+    <text x="10" y="216" class="field-name">created_at</text>
+    <text x="170" y="216" class="field-type">DATETIME</text>
+  </g>
+
+  <!-- ТАБЛИЦА 4: error_logs -->
+  <g transform="translate(480, 360)">
+    <rect width="270" height="224" class="box" />
+    <rect width="270" height="28" class="header-box" />
+    <text x="135" y="19" class="table-title">error_logs</text>
+    <line x1="0" y1="28" x2="270" y2="28" class="divider" />
+
+    <text x="10" y="48" class="field-pk">id (PK)</text>
+    <text x="170" y="48" class="field-type">INTEGER</text>
+
+    <text x="10" y="72" class="field-name">session_id (FK)</text>
+    <text x="170" y="72" class="field-type">INTEGER</text>
+
+    <text x="10" y="96" class="field-name">wrong_token</text>
+    <text x="170" y="96" class="field-type">VARCHAR(100)</text>
+
+    <text x="10" y="120" class="field-name">suggestion</text>
+    <text x="170" y="120" class="field-type">VARCHAR(100)</text>
+
+    <text x="10" y="144" class="field-name">error_type</text>
+    <text x="170" y="144" class="field-type">VARCHAR(50)</text>
+
+    <text x="10" y="168" class="field-name">offset_start</text>
+    <text x="170" y="168" class="field-type">INTEGER</text>
+
+    <text x="10" y="192" class="field-name">offset_end</text>
+    <text x="170" y="192" class="field-type">INTEGER</text>
+
+    <text x="10" y="216" class="field-name">is_accepted</text>
+    <text x="170" y="216" class="field-type">BOOLEAN</text>
+  </g>
+
+  <!-- СВЯЗИ СТРОГИМИ ЧЕРНЫМИ ЛИНИЯМИ -->
+  <!-- users -> user_dictionary (1 : M) -->
+  <line x1="185" y1="260" x2="185" y2="360" class="line" marker-end="url(#crow)" />
+  <text x="195" y="315" class="rel-text">1 : M</text>
+
+  <!-- users -> check_sessions (1 : M) -->
+  <line x1="310" y1="150" x2="480" y2="150" class="line" marker-end="url(#crow)" />
+  <text x="380" y="142" class="rel-text">1 : M</text>
+
+  <!-- check_sessions -> error_logs (1 : M) -->
+  <line x1="615" y1="284" x2="615" y2="360" class="line" marker-end="url(#crow)" />
+  <text x="625" y="325" class="rel-text">1 : M</text>
+
+</svg>

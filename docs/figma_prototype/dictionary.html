@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gramota — Словарь</title>
+  <style>
+    @font-face {
+      font-family: 'TenorSans';
+      src: url('fonts/TenorSans-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Philosopher';
+      src: url('fonts/Philosopher-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: 'Bergamasco';
+      src: url('fonts/Bergamasco Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    :root {
+      /* Стекло с оптическим сапфировым тонированием (WCAG > 5.5:1 контраст текста поверх яркого лазурного градиента) */
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%), rgba(4, 14, 46, 0.54);
+      --glass-surface-hover: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(6, 18, 56, 0.60);
+      --glass-elevated: rgba(4, 14, 46, 0.62);
+      --glass-inset: rgba(2, 8, 30, 0.55);
+
+      --border-subtle: rgba(255, 255, 255, 0.20);
+      --border-highlight: rgba(255, 255, 255, 0.38);
+      --border-specular-top: rgba(255, 255, 255, 0.68);
+
+      --shadow-glass: 0 20px 48px rgba(0, 4, 20, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+
+      --text-primary: #ffffff;
+      --text-secondary: #e2e8f0;
+      --text-muted: #cbd5e1;
+
+      /* Читаемый и плотный базовый шрифт TenorSans + системный UI fallback */
+      --font-body: 'TenorSans', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-title: 'Philosopher', Georgia, serif;
+      --font-accent: 'Bergamasco', Georgia, serif;
+      --font-mono: Consolas, 'Courier New', monospace;
+
+      --radius-widget: 26px;
+      --radius-sm: 14px;
+      --radius-lg: 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: #02052d;
+      background-image: url('bg_apple_ios18.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.65;
+      font-size: 16px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* -------------------------------------------------------------------------
+       ШАПКА — ПЛАВАЮЩАЯ СТЕКЛЯННАЯ КАПСУЛА (БЕЗ ЧЁРНОЙ ПОЛОСЫ СВЕРХУ)
+       ------------------------------------------------------------------------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 18px 32px 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .header-container {
+      pointer-events: auto;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%), rgba(6, 18, 52, 0.46);
+      backdrop-filter: blur(42px) saturate(185%);
+      -webkit-backdrop-filter: blur(42px) saturate(185%);
+      border: 1px solid var(--border-subtle);
+      border-top: 1.5px solid var(--border-specular-top);
+      border-radius: 22px;
+      box-shadow: 0 16px 36px rgba(0, 6, 26, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    /* КАСТОМНЫЙ ЛОГОТИП С ВЕКТОРНОЙ ЭМБЛЕМОЙ */
+    .custom-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .logo-widget {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid var(--border-highlight);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 16px rgba(0, 8, 30, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .custom-logo:hover .logo-widget {
+      transform: scale(1.05);
+    }
+
+    .logo-caption {
+      display: flex;
+      flex-direction: column;
+      white-space: nowrap;
+    }
+
+    .logo-title {
+      font-family: var(--font-body);
+      font-size: 20px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.06em;
+      line-height: 1.15;
+    }
+
+    .logo-desc {
+      font-family: var(--font-body);
+      font-size: 10px;
+      color: #cbd5e1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* РОВНАЯ ОДНОСТРОЧНАЯ НАВИГАЦИЯ */
+    nav ul {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-family: var(--font-body);
+      color: var(--text-secondary);
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .nav-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-top: 1px solid rgba(255, 255, 255, 0.62);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);
+    }
+
+    /* КНОПКИ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 20px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      box-sizing: border-box;
+    }
+
+    .btn-ios-glass {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow: 0 8px 20px rgba(0, 8, 32, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+      color: #ffffff;
+    }
+
+    .btn-ios-glass:hover {
+      background: rgba(255, 255, 255, 0.30);
+      border-color: rgba(255, 255, 255, 0.56);
+      transform: translateY(-1px);
+    }
+
+    .btn-ios-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #f8fafc;
+    }
+
+    .btn-ios-ghost:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .btn-sm {
+      padding: 6px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    /* ВИДЖЕТ ЛИЧНОГО КАБИНЕТА */
+    .user-profile-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 16px 0 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 6, 26, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: background 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+
+    .user-profile-badge:hover {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-role-label {
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: #ffffff;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    /* ВСПЛЫВАЮЩЕЕ ОКНО ПРОФИЛЯ */
+    .user-dropdown-menu {
+      position: absolute;
+      top: 56px;
+      right: 0;
+      width: 240px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(6, 18, 52, 0.88);
+      backdrop-filter: blur(48px) saturate(190%);
+      -webkit-backdrop-filter: blur(48px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(0, 4, 24, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 200;
+      box-sizing: border-box;
+    }
+
+    .user-dropdown-menu.active {
+      display: flex;
+    }
+
+    .user-info-row {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .user-name {
+      font-size: 15px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .user-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dropdown-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dropdown-link-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* ОСНОВНОЙ КОНТЕЙНЕР */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 32px 84px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    /* -------------------------------------------------------------------------
+       ГЕРОЙ-СЕКЦИЯ + МИНИ-ПРЕВЬЮ РЕДАКТОРА
+       ------------------------------------------------------------------------- */
+    .hero-glass-widget {
+      background: var(--glass-surface);
+      backdrop-filter: blur(46px) saturate(185%);
+      -webkit-backdrop-filter: blur(46px) saturate(185%);
+      border: 1px solid var(--border-subtle);
+      border-top: 1.5px solid var(--border-specular-top);
+      border-radius: var(--radius-lg);
+      padding: 48px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-glass);
+
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      margin-bottom: 14px;
+    }
+
+    .hero-glass-widget h1 {
+      font-family: var(--font-title);
+      font-size: 42px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 18px;
+      text-shadow: 0 2px 12px rgba(0, 8, 30, 0.35);
+    }
+
+    .hero-accent-letter {
+      font-family: var(--font-accent);
+      font-weight: 400;
+      font-size: 46px;
+      color: #bae6fd;
+    }
+
+    .hero-lead {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    /* Интерактивное мини-окошко примера в Hero */
+    .hero-demo-card {
+      background: var(--glass-inset);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .demo-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .demo-text-sample {
+      font-size: 16px;
+      line-height: 1.8;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .err-underline-typo {
+      border-bottom: 2px wavy #fda4af;
+      padding-bottom: 1px;
+    }
+
+    .err-underline-gram {
+      border-bottom: 2px dashed #7dd3fc;
+      padding-bottom: 1px;
+    }
+
+    .demo-suggestion-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    /* -------------------------------------------------------------------------
+       КАСТОМНЫЕ КАРТОЧКИ-ВИДЖЕТЫ С УНИКАЛЬНЫМИ ВЕКТОРНЫМИ СХЕМАМИ
+       ------------------------------------------------------------------------- */
+    .features-widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .apple-glass-widget {
+      background: var(--glass-surface);
+      backdrop-filter: blur(44px) saturate(185%);
+      -webkit-backdrop-filter: blur(44px) saturate(185%);
+      border: 1px solid var(--border-subtle);
+      border-top: 1.5px solid var(--border-specular-top);
+      border-radius: var(--radius-widget);
+      box-shadow: var(--shadow-glass);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .apple-glass-widget:hover {
+      transform: translateY(-3px);
+      background: var(--glass-surface-hover);
+      border-color: var(--border-highlight);
+    }
+
+    .custom-schematic-box {
+      width: 100%;
+      height: 108px;
+      border-radius: 16px;
+      background: var(--glass-inset);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .feature-content h3 {
+      font-family: var(--font-title);
+      font-size: 21px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .feature-content p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* -------------------------------------------------------------------------
+       ПАНЕЛИ ВНУТРЕННИХ СТРАНИЦ
+       ------------------------------------------------------------------------- */
+    .glass-panel {
+      background: var(--glass-surface);
+      backdrop-filter: blur(44px) saturate(185%);
+      -webkit-backdrop-filter: blur(44px) saturate(185%);
+      border: 1px solid var(--border-subtle);
+      border-top: 1.5px solid var(--border-specular-top);
+      border-radius: var(--radius-widget);
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .panel-header h2 {
+      font-family: var(--font-title);
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .panel-body {
+      padding: 28px;
+    }
+
+    /* РЕДАКТОР (/check) */
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .mode-segmented {
+      display: inline-flex;
+      background: var(--glass-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .textarea-glass {
+      width: 100%;
+      height: 390px;
+      background: var(--glass-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 20px 22px;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.8;
+      color: #ffffff;
+      resize: vertical;
+      outline: none;
+    }
+
+    .textarea-glass:focus {
+      border-color: var(--border-highlight);
+    }
+
+    .editor-footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .errors-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .error-card-widget {
+      background: var(--glass-inset);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid #7dd3fc;
+      border-radius: var(--radius-sm);
+      padding: 18px;
+    }
+
+    .error-card-widget.type-typo {
+      border-left-color: #fda4af;
+    }
+
+    .error-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .error-card-text {
+      font-size: 16px;
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .tag-wrong {
+      color: #fecdd3;
+      text-decoration: line-through;
+      background: rgba(244, 63, 94, 0.22);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .tag-fix {
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.24);
+      border: 1px solid rgba(74, 222, 128, 0.42);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-accept {
+      background: rgba(34, 197, 94, 0.32);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-accept:hover {
+      background: rgba(34, 197, 94, 0.48);
+    }
+
+    /* ИСТОРИЯ */
+    .table-glass {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    .table-glass th {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 16px 24px;
+      text-align: left;
+      font-family: var(--font-title);
+      font-size: 15px;
+      color: #ffffff;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .table-glass td {
+      padding: 16px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      color: var(--text-secondary);
+    }
+
+    .table-glass tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* СЛОВАРЬ */
+    .dict-form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .dict-input-glass {
+      flex: 1;
+      padding: 13px 18px;
+      font-size: 15px;
+      background: var(--glass-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      outline: none;
+      font-family: var(--font-body);
+    }
+
+    .dict-input-glass::placeholder {
+      color: rgba(226, 232, 240, 0.55);
+    }
+
+    .dict-input-glass:focus {
+      border-color: var(--border-highlight);
+    }
+
+    .chips-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .glass-chip-widget {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-highlight);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 18px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .glass-chip-remove {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .glass-chip-remove:hover {
+      color: #ffffff;
+    }
+
+    /* СПРАВКА */
+    .about-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .about-glass-item {
+      background: var(--glass-inset);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .about-glass-item h3 {
+      font-family: var(--font-title);
+      font-size: 19px;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .about-glass-item p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1024px) {
+      .hero-glass-widget {
+        grid-template-columns: 1fr;
+        padding: 36px;
+      }
+      .features-widgets-grid,
+      .editor-layout,
+      .about-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ПЛАВАЮЩАЯ СТЕКЛЯННАЯ ШАПКА БЕЗ ШВОВ И ПЕРЕНОСОВ -->
+  <header>
+    <div class="header-container">
+      
+      <!-- АВТОРСКИЙ ВЕКТОРНЫЙ ЛОГОТИП — GRAMOTA -->
+      <div class="custom-logo" onclick="switchTab('home')">
+        <div class="logo-widget">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <!-- Элегантный штрих пера и галочка верификации -->
+            <path d="M4 20L8.5 18.5L19 8L15 4L4.5 14.5L4 20Z" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M13.5 5.5L17.5 9.5" stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>
+            <path d="M9 20H20" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="logo-caption">
+          <span class="logo-title">Gramota</span>
+          <span class="logo-desc">Кафедра ПМИ • КНИТУ</span>
+        </div>
+      </div>
+
+      <!-- ОДНОСТРОЧНАЯ НАВИГАЦИЯ -->
+      <nav>
+        <ul>
+          <li><a href="index.html" class="nav-btn " style="text-decoration: none;" onclick="if(window.location.pathname.endsWith('index.html') || window.location.pathname.endsWith('/')) { switchTab('home', this); return false; }">Главная</a></li>
+          <li><a href="check.html" class="nav-btn " style="text-decoration: none;" onclick="if(window.location.pathname.endsWith('check.html')) { switchTab('check', this); return false; }">Проверка текста</a></li>
+          <li><a href="history.html" class="nav-btn " style="text-decoration: none;" onclick="if(window.location.pathname.endsWith('history.html')) { switchTab('history', this); return false; }">История</a></li>
+          <li><a href="dictionary.html" class="nav-btn active" style="text-decoration: none;" onclick="if(window.location.pathname.endsWith('dictionary.html')) { switchTab('dictionary', this); return false; }">Словарь</a></li>
+          <li><a href="about.html" class="nav-btn " style="text-decoration: none;" onclick="if(window.location.pathname.endsWith('about.html')) { switchTab('about', this); return false; }">Алгоритмы</a></li>
+        </ul>
+      </nav>
+
+      <div style="display: flex; align-items: center; gap: 12px; position: relative;">
+        <a href="check.html" class="btn btn-ios-glass" style="text-decoration: none;">Открыть редактор</a>
+        
+        <!-- ПЛАШКА / ВИДЖЕТ ЛИЧНОГО КАБИНЕТА -->
+        <div class="user-profile-badge" onclick="window.location.href='auth.html'" title="Личный кабинет / Авторизация" style=" cursor: pointer;">
+          <div class="user-avatar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <span class="user-role-label">Кабинет</span>
+        </div>
+
+        <!-- ВЫПАДАЮЩЕЕ МЕНЮ ЛИЧНОГО КАБИНЕТА -->
+        <div class="user-dropdown-menu" id="user-dropdown">
+          <div class="user-info-row">
+            <span class="user-name">Студент ПМИ</span>
+            <span class="user-sub">student@knrtu.ru • КНИТУ</span>
+          </div>
+          <button class="dropdown-link-btn" onclick="window.location.href='dictionary.html'; toggleUserMenu();">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            Личный словарь
+          </button>
+          <button class="dropdown-link-btn" onclick="window.location.href='history.html'; toggleUserMenu();">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Журнал проверок
+          </button>
+          <button class="dropdown-link-btn" onclick="window.location.href='auth.html'; toggleUserMenu();" style="color: #38bdf8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Кабинет / Сменить аккаунт</button><button class="dropdown-link-btn" onclick="alert('Выход из сессии'); toggleUserMenu();" style="color: #fda4af;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Выйти
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="tab-dictionary" class="page active">
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h2>Личный словарь исключений</h2>
+          <span style="font-size: 14px; color: var(--text-muted);">Слова не помечаются как ошибки</span>
+        </div>
+        <div class="panel-body">
+          <div class="dict-form-row">
+            <input type="text" id="dict-new-word" class="dict-input-glass" placeholder="Введите термин, фамилию или аббревиатуру (например: КНИТУ)..." onkeydown="if(event.key==='Enter') addWordToDictionary()">
+            <button class="btn btn-ios-glass" onclick="addWordToDictionary()">Добавить</button>
+          </div>
+          <div class="chips-flow" id="dict-chips">
+            <span class="glass-chip-widget">КНИТУ <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">ПМИ <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">FastAPI <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">Левенштейн <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">N-граммы <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">Ollama <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+            <span class="glass-chip-widget">React <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. СПРАВКА И АЛГОРИТМЫ (/about) -->
+
+  </main>
+  <script>
+    const DICT_RULES = [
+      { wrong: 'пришол', fix: 'пришёл', type: 'Опечатка', cls: 'type-typo' },
+      { wrong: 'лекцыю', fix: 'лекцию', type: 'Орфография (-ция)', cls: '' },
+      { wrong: 'тетрать', fix: 'тетрадь', type: 'Парная согласная', cls: 'type-typo' },
+      { wrong: 'зделать', fix: 'сделать', type: 'Приставка с-/з-', cls: '' },
+      { wrong: 'извените', fix: 'извините', type: 'Орфография', cls: 'type-typo' },
+      { wrong: 'вобще', fix: 'вообще', type: 'Опечатка', cls: 'type-typo' }
+    ];
+
+    function toggleUserMenu(event) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('user-dropdown');
+      menu.classList.toggle('active');
+    }
+
+    document.addEventListener('click', function(e) {
+      const menu = document.getElementById('user-dropdown');
+      if (menu && menu.classList.contains('active') && !e.target.closest('.user-profile-badge') && !e.target.closest('.user-dropdown-menu')) {
+        menu.classList.remove('active');
+      }
+    });
+
+    function switchTab(tabId, clickedBtn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (clickedBtn && btn === clickedBtn) {
+          btn.classList.add('active');
+        } else if (!clickedBtn && btn.getAttribute('onclick')?.includes("'" + tabId + "'")) {
+          btn.classList.add('active');
+        }
+      });
+    }
+
+    function applyHeroDemoFix(btn) {
+      const box = document.getElementById('hero-demo-text');
+      box.innerHTML = 'Студент <strong>пришёл</strong> на <span class="err-underline-gram">лекцыю</span> в аудиторию КНИТУ без опоздания.';
+      btn.textContent = 'Принято ✓';
+      btn.disabled = true;
+    }
+
+    function setCheckMode(btn, mode) {
+      document.querySelectorAll('.mode-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('check-mode-label').textContent = mode === 'fast' ? 'Быстрый режим' : 'Точный режим (LLM)';
+    }
+
+    function updateCounters() {
+      const val = document.getElementById('input-area').value;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById('editor-stats').textContent = `Символов: ${val.length} / 10 000 • Слов: ${words}`;
+    }
+
+    function getWhitelist() {
+      return Array.from(document.querySelectorAll('#dict-chips .glass-chip-widget')).map(el =>
+        el.firstChild.textContent.trim().toLowerCase()
+      );
+    }
+
+    function runCheck() {
+      const text = document.getElementById('input-area').value;
+      const whitelist = getWhitelist();
+      const list = document.getElementById('errors-list');
+      list.innerHTML = '';
+
+      let count = 0;
+      DICT_RULES.forEach(rule => {
+        if (whitelist.includes(rule.wrong)) return;
+        const idx = text.toLowerCase().indexOf(rule.wrong);
+        if (idx !== -1) {
+          count++;
+          const card = document.createElement('div');
+          card.className = 'error-card-widget ' + rule.cls;
+          card.dataset.wrong = rule.wrong;
+          card.dataset.fix = rule.fix;
+          card.innerHTML = `
+            <div class="error-card-header">
+              <span>${rule.type}</span>
+              <span>Позиция ${idx}–${idx + rule.wrong.length}</span>
+            </div>
+            <div class="error-card-text">
+              <span class="tag-wrong">${rule.wrong}</span> → <span class="tag-fix">${rule.fix}</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-sm btn-accept" onclick="acceptFix(this)">Принять</button>
+              <button class="btn btn-sm btn-ios-ghost" onclick="dismissFix(this)">Оставить</button>
+              <button class="btn btn-sm btn-ios-ghost" style="margin-left: auto;" onclick="addFromError(this)">+ В словарь</button>
+            </div>
+          `;
+          list.appendChild(card);
+        }
+      });
+
+      if (count === 0) {
+        list.innerHTML = '<div style="padding: 20px; color: var(--text-secondary);">Ошибок не найдено.</div>';
+      }
+      document.getElementById('errors-heading').textContent = `Найденные ошибки (${count})`;
+    }
+
+    function acceptFix(btn) {
+      const card = btn.closest('.error-card-widget');
+      const area = document.getElementById('input-area');
+      const re = new RegExp(card.dataset.wrong, 'gi');
+      area.value = area.value.replace(re, card.dataset.fix);
+      card.remove();
+      refreshErrorCount();
+      updateCounters();
+    }
+
+    function dismissFix(btn) {
+      btn.closest('.error-card-widget').remove();
+      refreshErrorCount();
+    }
+
+    function addFromError(btn) {
+      const card = btn.closest('.error-card-widget');
+      appendWordChip(card.dataset.wrong);
+      card.remove();
+      refreshErrorCount();
+    }
+
+    function fixAllErrors() {
+      const cards = document.querySelectorAll('#errors-list .error-card-widget');
+      const area = document.getElementById('input-area');
+      cards.forEach(card => {
+        const re = new RegExp(card.dataset.wrong, 'gi');
+        area.value = area.value.replace(re, card.dataset.fix);
+        card.remove();
+      });
+      refreshErrorCount();
+      updateCounters();
+    }
+
+    function refreshErrorCount() {
+      const left = document.querySelectorAll('#errors-list .error-card-widget').length;
+      document.getElementById('errors-heading').textContent = `Найденные ошибки (${left})`;
+      if (left === 0 && !document.querySelector('#errors-list > div')) {
+        document.getElementById('errors-list').innerHTML = '<div style="padding: 20px; color: var(--text-secondary);">Все правки обработаны.</div>';
+      }
+    }
+
+    function clearEditor() {
+      document.getElementById('input-area').value = '';
+      document.getElementById('errors-list').innerHTML = '<div style="padding: 20px; color: var(--text-muted);">Введите текст и нажмите «Проверить текст».</div>';
+      document.getElementById('errors-heading').textContent = 'Найденные ошибки (0)';
+      updateCounters();
+    }
+
+    function copyText() {
+      const text = document.getElementById('input-area').value;
+      if (navigator.clipboard) navigator.clipboard.writeText(text);
+    }
+
+    function addWordToDictionary() {
+      const input = document.getElementById('dict-new-word');
+      const val = input.value.trim();
+      if (!val) return;
+      appendWordChip(val);
+      input.value = '';
+    }
+
+    function appendWordChip(word) {
+      const container = document.getElementById('dict-chips');
+      const chip = document.createElement('span');
+      chip.className = 'glass-chip-widget';
+      chip.innerHTML = `${word} <button class="glass-chip-remove" onclick="this.parentElement.remove()">×</button>`;
+      container.appendChild(chip);
+    }
+
+    function clearHistory() {
+      document.getElementById('history-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 36px; color: var(--text-muted);">История проверок пуста.</td></tr>';
+    }
+
+    function loadSampleToEditor(text) {
+      document.getElementById('input-area').value = text;
+      updateCounters();
+      runCheck();
+      switchTab('check');
+    }
+
+    function switchAuthMode(mode) {
+      const loginForm = document.getElementById('form-login');
+      const regForm = document.getElementById('form-register');
+      const loginBtn = document.getElementById('auth-tab-login');
+      const regBtn = document.getElementById('auth-tab-register');
+      if (mode === 'login') {
+        loginForm.style.display = 'block';
+        regForm.style.display = 'none';
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+      } else {
+        loginForm.style.display = 'none';
+        regForm.style.display = 'block';
+        loginBtn.classList.remove('active');
+        regBtn.classList.add('active');
+      }
+    }
+
+    function handleAuthSuccess(msg) {
+      alert(msg + '! Добро пожаловать в личный кабинет Gramota.');
+      window.location.href = 'check.html';
+    }
+
+  </script>
+</body>
+</html>

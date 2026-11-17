@@ -1,0 +1,28 @@
+services:
+  # 1. Сервер бэкенда на FastAPI (Python 3.12)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gramota_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # Монтируем файл базы данных и словарь для персистентности данных между перезапусками
+      - ./backend/gramota.db:/app/gramota.db
+      - ./backend/russian_words.txt:/app/russian_words.txt
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  # 2. Клиентское приложение React 19 (SPA под Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: gramota_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

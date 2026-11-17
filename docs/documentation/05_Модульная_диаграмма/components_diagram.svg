@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; rx: 3; }
+      .box-header { fill: #f2f2f2; stroke: #000000; stroke-width: 1.2; }
+      .box-title { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .box-item { font-family: 'Times New Roman', serif; font-size: 10px; fill: #222222; }
+      .line { stroke: #000000; stroke-width: 1.1; marker-end: url(#arr); }
+      .line-clean { stroke: #000000; stroke-width: 1.1; fill: none; }
+      .tag-prop { font-family: 'Times New Roman', serif; font-size: 9px; fill: #555555; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="480" y="30" class="title">Рисунок 5 — Модульная диаграмма декомпозиции React-компонентов (Clean Frontend Architecture)</text>
+
+  <!-- КОРНЕВОЙ УЗЕЛ: index.html & main.jsx -->
+  <g transform="translate(380, 50)">
+    <rect width="200" height="42" class="box" />
+    <rect width="200" height="20" class="box-header" />
+    <text x="100" y="14" class="box-title">index.html / main.jsx</text>
+    <text x="10" y="34" class="box-item">createRoot(div#root).render()</text>
+  </g>
+
+  <!-- СВЯЗЬ К App.jsx -->
+  <line x1="480" y1="92" x2="480" y2="115" class="line" />
+
+  <!-- КОРНЕВОЙ КОМПОНЕНТ: App.jsx -->
+  <g transform="translate(350, 115)">
+    <rect width="260" height="60" class="box" />
+    <rect width="260" height="22" class="box-header" />
+    <text x="130" y="15" class="box-title">App.jsx (Корневой модуль)</text>
+    <text x="10" y="38" class="box-item">• useState(dictionary, activeText)</text>
+    <text x="10" y="52" class="box-item">• BrowserRouter &amp; Routes (6 страниц + 404)</text>
+  </g>
+
+  <!-- РАЗВЕТВЛЕНИЕ: На Header и Страницы -->
+  <line x1="400" y1="175" x2="220" y2="215" class="line" />
+  <line x1="480" y1="175" x2="480" y2="215" class="line" />
+  <line x1="560" y1="175" x2="740" y2="215" class="line" />
+
+  <!-- 1. СКВОЗНОЙ КОМПОНЕНТ: Header.jsx -->
+  <g transform="translate(110, 215)">
+    <rect width="220" height="110" class="box" />
+    <rect width="220" height="22" class="box-header" />
+    <text x="110" y="15" class="box-title">components/Header.jsx</text>
+    <text x="10" y="38" class="box-item">• NavLink Capsule (5 разделов)</text>
+    <text x="10" y="54" class="box-item">• Logo Widget (Векторное перо)</text>
+    <text x="10" y="70" class="box-item">• UserProfileBadge (Кабинет)</text>
+    <text x="10" y="86" class="box-item">• UserDropdownMenu (Выпадающее меню)</text>
+    <text x="10" y="102" class="box-item">• Быстрый переход в /check</text>
+  </g>
+
+  <!-- 2. ГЛАВНАЯ СТРАНИЦА: HomePage.jsx -->
+  <g transform="translate(370, 215)">
+    <rect width="220" height="110" class="box" />
+    <rect width="220" height="22" class="box-header" />
+    <text x="110" y="15" class="box-title">pages/HomePage.jsx</text>
+    <text x="10" y="38" class="box-item">• Hero Glass Banner (Заголовок)</text>
+    <text x="10" y="54" class="box-item">• FeatureCard 1 (Вагнер-Фишер d=1)</text>
+    <text x="10" y="70" class="box-item">• FeatureCard 2 (Режимы проверки)</text>
+    <text x="10" y="86" class="box-item">• FeatureCard 3 (Словарь КНИТУ)</text>
+    <text x="10" y="102" class="box-item">• Быстрый старт анализа</text>
+  </g>
+
+  <!-- 3. ОСНОВНОЙ РЕДАКТОР: CheckPage.jsx -->
+  <g transform="translate(630, 215)">
+    <rect width="230" height="110" class="box" />
+    <rect width="230" height="22" class="box-header" />
+    <text x="115" y="15" class="box-title">pages/CheckPage.jsx</text>
+    <text x="10" y="38" class="box-item">• Textarea Glass (10k символов)</text>
+    <text x="10" y="54" class="box-item">• ModeSegmented (fast / exact)</text>
+    <text x="10" y="70" class="box-item">• Actions (Проверить, Исправить всё)</text>
+    <text x="10" y="86" class="box-item">• ErrorsStack (Контейнер карточек)</text>
+    <text x="10" y="102" class="box-item">• Индикатор статуса FastAPI</text>
+  </g>
+
+  <!-- СВЯЗЬ CheckPage -> ErrorCard -->
+  <line x1="745" y1="325" x2="745" y2="365" class="line" />
+
+  <!-- 4. АТОМАРНЫЙ КОМПОНЕНТ: ErrorCard.jsx -->
+  <g transform="translate(630, 365)">
+    <rect width="230" height="95" class="box" />
+    <rect width="230" height="22" class="box-header" />
+    <text x="115" y="15" class="box-title">components/ErrorCard.jsx</text>
+    <text x="10" y="38" class="box-item">• Теги: wrong_token → suggestion</text>
+    <text x="10" y="54" class="box-item">• Кнопка: Принять (handleAccept)</text>
+    <text x="10" y="70" class="box-item">• Кнопка: Оставить (handleDismiss)</text>
+    <text x="10" y="86" class="box-item">• Кнопка: + В словарь (handleAddDict)</text>
+  </g>
+
+  <!-- НИЖНИЙ РЯД: Вспомогательные страницы -->
+  <!-- HistoryPage -->
+  <g transform="translate(40, 365)">
+    <rect width="170" height="85" class="box" />
+    <rect width="170" height="20" class="box-header" />
+    <text x="85" y="14" class="box-title">pages/HistoryPage.jsx</text>
+    <text x="8" y="36" class="box-item">• Журнал проверок</text>
+    <text x="8" y="52" class="box-item">• Таблица сессий SQLite</text>
+    <text x="8" y="68" class="box-item">• Открытие текста в /check</text>
+  </g>
+
+  <!-- DictionaryPage -->
+  <g transform="translate(230, 365)">
+    <rect width="180" height="85" class="box" />
+    <rect width="180" height="20" class="box-header" />
+    <text x="90" y="14" class="box-title">pages/DictionaryPage.jsx</text>
+    <text x="8" y="36" class="box-item">• Ввод терминов (form)</text>
+    <text x="8" y="52" class="box-item">• Чипы исключений</text>
+    <text x="8" y="68" class="box-item">• Удаление слов из SQLite</text>
+  </g>
+
+  <!-- AuthPage & AboutPage -->
+  <g transform="translate(430, 365)">
+    <rect width="180" height="85" class="box" />
+    <rect width="180" height="20" class="box-header" />
+    <text x="90" y="14" class="box-title">pages/AuthPage &amp; About</text>
+    <text x="8" y="36" class="box-item">• Auth: Вход / Регистрация</text>
+    <text x="8" y="52" class="box-item">• About: Справка алгоритмов</text>
+    <text x="8" y="68" class="box-item">• NotFound: 404 экран</text>
+  </g>
+
+  <!-- СЕРВИСНЫЙ СЛОЙ API (ШИНА) -->
+  <g transform="translate(180, 485)">
+    <rect width="600" height="55" class="box" />
+    <rect width="600" height="20" class="box-header" />
+    <text x="300" y="14" class="box-title">Сервисный слой: src/services/api.js &amp; constants/rules.js</text>
+    <text x="15" y="36" class="box-item">checkTextApi() • getHistoryApi() • clearHistoryApi() • getDictionaryApi() • addWordApi() • removeWordApi()</text>
+  </g>
+
+  <!-- Связи страниц к сервисному слою -->
+  <line x1="125" y1="450" x2="250" y2="485" class="line" />
+  <line x1="320" y1="450" x2="350" y2="485" class="line" />
+  <line x1="745" y1="460" x2="650" y2="485" class="line" />
+
+  <!-- Выход на FastAPI -->
+  <line x1="480" y1="540" x2="480" y2="580" class="line" />
+  <text x="550" y="565" class="box-item">HTTP REST API (FastAPI backend)</text>
+</svg>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Times New Roman', serif; font-size: 15px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.2; rx: 3; }
+      .actor-title { font-family: 'Times New Roman', serif; font-size: 11px; font-weight: bold; fill: #000000; text-anchor: middle; }
+      .lifeline { stroke: #000000; stroke-width: 1; stroke-dasharray: 4 4; }
+      .call-line { stroke: #000000; stroke-width: 1.2; marker-end: url(#arr-solid); }
+      .ret-line { stroke: #000000; stroke-width: 1.2; stroke-dasharray: 4 3; marker-end: url(#arr-open); }
+      .self-line { stroke: #000000; stroke-width: 1.2; fill: none; marker-end: url(#arr-solid); }
+      .msg-text { font-family: 'Times New Roman', serif; font-size: 11px; fill: #000000; }
+    </style>
+    <marker id="arr-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#000000" />
+    </marker>
+    <marker id="arr-open" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9" stroke="#000000" stroke-width="1.2" fill="none" />
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" class="bg" />
+
+  <text x="480" y="30" class="title">Рисунок 3 — UML-диаграмма последовательности верификации и коррекции (Sequence Diagram)</text>
+
+  <!-- Участники: User, CheckPage, apiService, FastAPI, Levenshtein, SQLite -->
+  <g transform="translate(30, 55)">
+    <rect width="110" height="38" class="box" />
+    <text x="55" y="23" class="actor-title">Пользователь</text>
+    <line x1="55" y1="38" x2="55" y2="540" class="lifeline" />
+  </g>
+
+  <g transform="translate(170, 55)">
+    <rect width="130" height="38" class="box" />
+    <text x="65" y="23" class="actor-title">CheckPage (React)</text>
+    <line x1="65" y1="38" x2="65" y2="540" class="lifeline" />
+  </g>
+
+  <g transform="translate(330, 55)">
+    <rect width="120" height="38" class="box" />
+    <text x="60" y="23" class="actor-title">api.js (fetch)</text>
+    <line x1="60" y1="38" x2="60" y2="540" class="lifeline" />
+  </g>
+
+  <g transform="translate(480, 55)">
+    <rect width="140" height="38" class="box" />
+    <text x="70" y="23" class="actor-title">FastAPI Router</text>
+    <line x1="70" y1="38" x2="70" y2="540" class="lifeline" />
+  </g>
+
+  <g transform="translate(650, 55)">
+    <rect width="140" height="38" class="box" />
+    <text x="70" y="23" class="actor-title">WagnerFischerEngine</text>
+    <line x1="70" y1="38" x2="70" y2="540" class="lifeline" />
+  </g>
+
+  <g transform="translate(820, 55)">
+    <rect width="110" height="38" class="box" />
+    <text x="55" y="23" class="actor-title">SQLite (DB)</text>
+    <line x1="55" y1="38" x2="55" y2="540" class="lifeline" />
+  </g>
+
+  <!-- 1. Нажатие Проверить -->
+  <line x1="85" y1="120" x2="230" y2="120" class="call-line" />
+  <text x="95" y="112" class="msg-text">1: Клик «Проверить текст»</text>
+
+  <!-- 2. Вызов checkTextApi -->
+  <line x1="235" y1="155" x2="385" y2="155" class="call-line" />
+  <text x="245" y="147" class="msg-text">2: checkTextApi(text, mode)</text>
+
+  <!-- 3. HTTP POST к серверу -->
+  <line x1="390" y1="190" x2="545" y2="190" class="call-line" />
+  <text x="400" y="182" class="msg-text">3: POST /api/check</text>
+
+  <!-- 4. Проверка словаря O(1) и запуск расчета Вагнера-Фишера -->
+  <line x1="550" y1="225" x2="715" y2="225" class="call-line" />
+  <text x="560" y="217" class="msg-text">4: check_text_spelling(token)</text>
+
+  <!-- Внутренний цикл расчета матрицы -->
+  <path d="M 720,240 C 760,240 760,265 723,265" class="self-line" />
+  <text x="765" y="257" class="msg-text">d = min_edit_distance()</text>
+
+  <line x1="715" y1="285" x2="555" y2="285" class="ret-line" />
+  <text x="585" y="278" class="msg-text">5: Список ошибок и замен</text>
+
+  <!-- 6. Сохранение в базу данных -->
+  <line x1="550" y1="320" x2="870" y2="320" class="call-line" />
+  <text x="575" y="312" class="msg-text">6: save_check_session(user_id, text, errors)</text>
+
+  <line x1="870" y1="350" x2="555" y2="350" class="ret-line" />
+  <text x="640" y="343" class="msg-text">session_id = 42</text>
+
+  <!-- 7. Возврат ответа в React -->
+  <line x1="545" y1="385" x2="395" y2="385" class="ret-line" />
+  <text x="415" y="378" class="msg-text">7: 200 OK CheckResponse</text>
+
+  <line x1="385" y1="415" x2="240" y2="415" class="ret-line" />
+  <text x="255" y="408" class="msg-text">8: setErrors(mapped)</text>
+
+  <!-- 8. Отрисовка карточек -->
+  <line x1="235" y1="445" x2="90" y2="445" class="ret-line" />
+  <text x="105" y="438" class="msg-text">9: Рендер стека ошибок в UI</text>
+
+  <!-- 9. Клик Принять правку -->
+  <line x1="85" y1="485" x2="230" y2="485" class="call-line" />
+  <text x="95" y="477" class="msg-text">10: Клик «Принять» на карточке</text>
+
+  <!-- 10. Локальная замена токена в редакторе -->
+  <path d="M 235,500 C 275,500 275,525 238,525" class="self-line" />
+  <text x="280" y="517" class="msg-text">setText(text.replace(wrong, fix))</text>
+
+  <line x1="230" y1="545" x2="90" y2="545" class="ret-line" />
+  <text x="105" y="538" class="msg-text">11: Обновление текста без полной перезагрузки</text>
+</svg>
