@@ -1,22 +1,18 @@
-# Используем легковесный официальный образ Python 3.12
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
-# Отключаем буферизацию вывода и генерацию .pyc файлов
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-
-# Рабочая директория внутри контейнера
 WORKDIR /app
 
-# Копируем список зависимостей и устанавливаем их
-COPY requirements.txt /app/
+# Install build dependencies if needed
+RUN apk add --no-cache gcc musl-dev
+
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Копируем весь исходный код бэкенда, словарь и базу данных
-COPY . /app/
+COPY . .
 
-# Открываем порт для FastAPI
+# Run database setup on startup
+RUN python -c "import database; print('Database ready')"
+
 EXPOSE 8000
 
-# Команда запуска Uvicorn
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

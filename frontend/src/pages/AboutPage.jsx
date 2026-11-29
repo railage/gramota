@@ -1,3 +1,4 @@
+// Страница теоретической справки по используемым алгоритмам (Левенштейн, N-граммы, LLM)
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 

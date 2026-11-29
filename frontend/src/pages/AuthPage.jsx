@@ -1,3 +1,4 @@
+// Страница личного кабинета: авторизация, профиль студента и переключение аккаунта
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,3 +1,4 @@
+// Страница редактора текста: двусторонний ввод, пословный анализ, карточки правок и пакетное исправление
 import React, { useState, useEffect } from 'react';
 import ErrorCard from '../components/ErrorCard';
 import { checkTextApi } from '../services/api';

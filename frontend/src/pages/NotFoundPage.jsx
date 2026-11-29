@@ -1,3 +1,4 @@
+// Страница ошибки 404 (Not Found): перенаправление на главную страницу при некорректном URL
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 

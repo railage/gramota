@@ -1,3 +1,4 @@
+// Компонент шапки сайта: навигация по маршрутам, логотип и выпадающее меню кабинета
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 
@@ -31,7 +32,6 @@ export default function Header() {
           </div>
           <div className="logo-caption">
             <span className="logo-title">Gramota</span>
-            <span className="logo-desc">Кафедра ПМИ • КНИТУ</span>
           </div>
         </NavLink>
 

@@ -1,13 +1,12 @@
-"""
-main.py
-Бэкенд на FastAPI для сервиса проверки текстов Gramota.
-Здесь принимаем текст от React, запускаем алгоритм Вагнера-Фишера,
-сохраняем результаты в базу данных SQLite и возвращаем ответ клиенту.
-"""
+# Главный REST API сервер на FastAPI для проверки текстов и работы с историей/словарем
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+import sys
+import os
+sys.path.append(os.path.dirname(__file__))
 
 # Импортируем алгоритм и словарь
 from levenshtein import check_text_spelling, BASE_DICTIONARY
@@ -179,7 +178,7 @@ def remove_word(payload: WordPayload):
     )
     return {"status": "success", "removed": success}
 
-# Точка входа
+# Запуск локального сервера разработки при прямом вызове python main.py
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

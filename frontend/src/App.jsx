@@ -1,3 +1,4 @@
+// Корневой компонент приложения: маршрутизация React Router и глобальное состояние словаря
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 

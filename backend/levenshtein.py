@@ -1,57 +1,76 @@
-"""
-levenshtein.py
-Здесь реализован алгоритм Вагнера-Фишера для поиска опечаток.
-Мы загружаем русский словарь (~56 тыс. слов), разбиваем текст на слова
-и, если слова нет в словаре, ищем похожие с минимальным расстоянием Левенштейна.
-"""
+# Алгоритм Вагнера-Фишера (расстояние Левенштейна O(M*N)) и частотный подбор замен
 import os
 import re
 from collections import defaultdict
 from typing import List, Dict, Tuple, Set
 
-# Путь к нашему текстовому словарю в той же папке
 DICT_PATH = os.path.join(os.path.dirname(__file__), "russian_words.txt")
+FREQ_PATH = os.path.join(os.path.dirname(__file__), "word_frequency.tsv")
 
 # Множество для быстрой проверки наличия слова за O(1)
 BASE_DICTIONARY: Set[str] = set()
 
-# Словарь со словами, сгруппированными по длине (чтобы не перебирать весь словарь целиком)
+# Словарь со словами, сгруппированными по префиксу (первая буква + длина) для мгновенного поиска
+WORDS_BY_PREFIX: Dict[Tuple[str, int], List[str]] = defaultdict(list)
 WORDS_BY_LEN: Dict[int, List[str]] = defaultdict(list)
 
-# Функция загрузки словаря из файла в оперативную память при старте
+# Частотный словарь: слово -> частота (целое число)
+WORD_FREQUENCY: Dict[str, int] = {}
+
 def load_dictionary():
-    global BASE_DICTIONARY, WORDS_BY_LEN
+    global BASE_DICTIONARY, WORDS_BY_PREFIX, WORDS_BY_LEN, WORD_FREQUENCY
+    
+    # Загрузка частотности
+    if os.path.exists(FREQ_PATH):
+        try:
+            with open(FREQ_PATH, "r", encoding="utf-8") as f:
+                for line in f:
+                    parts = line.strip().split("\t")
+                    if len(parts) >= 2:
+                        w = parts[0].lower().replace("ё", "е")
+                        freq = int(parts[1]) if parts[1].isdigit() else 0
+                        if w not in WORD_FREQUENCY or freq > WORD_FREQUENCY[w]:
+                            WORD_FREQUENCY[w] = freq
+        except Exception as e:
+            print("Warning loading freq:", e)
+
+    # Загрузка базового словаря
     if os.path.exists(DICT_PATH):
         with open(DICT_PATH, "r", encoding="utf-8") as f:
             for line in f:
                 w = line.strip().lower()
                 if w:
+                    w_norm = w.replace("ё", "е")
                     BASE_DICTIONARY.add(w)
-                    WORDS_BY_LEN[len(w)].append(w)
+                    BASE_DICTIONARY.add(w_norm)
+                    if len(w) > 0:
+                        WORDS_BY_PREFIX[(w_norm[0], len(w_norm))].append(w)
+                        WORDS_BY_LEN[len(w_norm)].append(w)
     else:
-        # Запасные базовые слова, если файл случайно не найдется
         fallback = {
             "привет", "здравствуйте", "студент", "кафедра", "книту", "пми",
             "алгоритм", "левенштейн", "вагнер", "фишер", "разработка",
-            "молоко", "говорится", "бесплатно", "вкусно", "пьется", "ошибка"
+            "молоко", "говорится", "бесплатно", "вкусно", "пьется", "ошибка",
+            "пришел", "пришёл", "лекция", "лекцию", "вовремя", "но", "забыл",
+            "дома", "свою", "тетрадь"
         }
-        BASE_DICTIONARY = fallback
         for w in fallback:
-            WORDS_BY_LEN[len(w)].append(w)
+            w_norm = w.replace("ё", "е")
+            BASE_DICTIONARY.add(w)
+            BASE_DICTIONARY.add(w_norm)
+            WORDS_BY_PREFIX[(w_norm[0], len(w_norm))].append(w)
+            WORDS_BY_LEN[len(w_norm)].append(w)
 
-# Вызываем загрузку один раз при импорте
 load_dictionary()
 
-# Классический алгоритм Вагнера-Фишера: считает расстояние между двумя словами
+# Алгоритм Вагнера-Фишера
 def wagner_fischer_distance(s1: str, s2: str) -> int:
     m, n = len(s1), len(s2)
-    # Если первое слово короче, меняем местами для экономии памяти
     if m < n:
         return wagner_fischer_distance(s2, s1)
     if n == 0:
         return m
 
-    # Храним только две строки матрицы (текущую и предыдущую), чтобы не жрать лишнюю память
     previous_row = list(range(n + 1))
     current_row = [0] * (n + 1)
 
@@ -68,83 +87,88 @@ def wagner_fischer_distance(s1: str, s2: str) -> int:
 
 # Функция поиска подходящих замен для ошибочного слова
 def find_correction_candidates(word: str, dictionary: Set[str], max_distance: int = 2, top_k: int = 3) -> List[str]:
-    lower_word = word.lower()
+    lower_word = word.lower().replace("ё", "е")
     w_len = len(lower_word)
-    candidates: List[Tuple[int, int, str]] = []
+    candidates: List[Tuple[int, int, int, str]] = []
 
-    # Берем из словаря только те слова, длина которых отличается максимум на 2 буквы
-    pool = []
-    for l in range(max(1, w_len - max_distance), w_len + max_distance + 1):
-        pool.extend(WORDS_BY_LEN.get(l, []))
+    # 1. Сначала ищем среди слов с ТАКОЙ ЖЕ первой буквой (95%+ реальных опечаток сохраняют первую букву)
+    first_letter = lower_word[0] if lower_word else ""
+    targeted_pool = []
+    if first_letter:
+        for l in range(max(1, w_len - max_distance), w_len + max_distance + 1):
+            targeted_pool.extend(WORDS_BY_PREFIX.get((first_letter, l), []))
 
-    # Перебираем отобранных кандидатов
-    for dict_word in pool:
-        if abs(len(dict_word) - w_len) > max_distance:
-            continue
-        
-        # Если первая буква совпадает — даем бонус (штраф 0)
-        first_letter_diff = 0 if (dict_word and lower_word and dict_word[0] == lower_word[0]) else 1
-
-        dist = wagner_fischer_distance(lower_word, dict_word)
+    for dict_word in targeted_pool:
+        w_norm = dict_word.replace("ё", "е")
+        dist = wagner_fischer_distance(lower_word, w_norm)
         if dist <= max_distance:
-            candidates.append((dist, first_letter_diff, dict_word))
-            # Если нашли идеальную замену (разница всего в 1 букву) и уже накопили варианты, останавливаемся
-            if dist == 1 and first_letter_diff == 0 and len(candidates) >= 5:
-                break
+            # -freq_score для сортировки: чем выше частота, тем выше слово
+            freq_score = WORD_FREQUENCY.get(w_norm, 0)
+            candidates.append((dist, 0, -freq_score, dict_word))
 
-    # Сортируем: сначала те, где меньше правок, потом где совпала первая буква
-    candidates.sort(key=lambda x: (x[0], x[1]))
-    
-    # Формируем итоговый список и сохраняем регистр (если слово было с большой буквы)
+    # 2. Если с той же первой буквой ничего не нашли, берем общий пул близких длин
+    if not candidates:
+        general_pool = []
+        for l in range(max(1, w_len - 1), w_len + 2):
+            general_pool.extend(WORDS_BY_LEN.get(l, []))
+            if len(general_pool) > 5000:
+                break
+        for dict_word in general_pool:
+            w_norm = dict_word.replace("ё", "е")
+            dist = wagner_fischer_distance(lower_word, w_norm)
+            if dist <= max_distance:
+                first_diff = 0 if (w_norm and w_norm[0] == first_letter) else 1
+                freq_score = WORD_FREQUENCY.get(w_norm, 0)
+                candidates.append((dist, first_diff, -freq_score, dict_word))
+
+    # Сортируем: 1) расстояние dist, 2) совпадение первой буквы, 3) частотность слова
+    candidates.sort(key=lambda x: (x[0], x[1], x[2]))
+
     results = []
     seen = set()
-    for _, _, cand in candidates:
-        if cand in seen or cand == lower_word:
+    for _, _, _, cand in candidates:
+        cand_norm = cand.lower().replace("ё", "е")
+        if cand_norm in seen or cand_norm == lower_word:
             continue
-        seen.add(cand)
+        seen.add(cand_norm)
+
+        # Сохраняем регистр
         if word.istitle():
             results.append(cand.capitalize())
         elif word.isupper():
             results.append(cand.upper())
         else:
             results.append(cand)
+
         if len(results) >= top_k:
             break
 
     return results
 
-# Основная функция проверки всего текста целиком
 def check_text_spelling(text: str, user_whitelist: Set[str] = None) -> List[Dict]:
-    user_whitelist_set = set(w.lower() for w in (user_whitelist or set()))
+    user_whitelist_set = set(w.lower().replace("ё", "е") for w in (user_whitelist or set()))
     errors = []
-    
-    # Находим все слова через регулярку
     pattern = re.compile(r'[А-Яа-яЁёA-Za-z0-9_-]+')
-    
+
     for match in pattern.finditer(text):
         token = match.group(0)
         start, end = match.start(), match.end()
-        lower_token = token.lower().replace('ё', 'е')
+        lower_token = token.lower().replace("ё", "е")
 
-        # Пропускаем цифры и одиночные буквы
         if token.isdigit() or len(token) <= 1:
             continue
 
-        # Если пользователь добавил это слово в личный словарь — пропускаем
         if lower_token in user_whitelist_set or token.lower() in user_whitelist_set:
             continue
 
-        # Проверяем русские слова
         is_cyrillic = bool(re.search(r'[А-Яа-яЁё]', token))
         in_dict = (lower_token in BASE_DICTIONARY) or (token.lower() in BASE_DICTIONARY)
 
         # Если русское слово и его нет в словаре — это ошибка
         if is_cyrillic and not in_dict:
-            # Ищем варианты автозамены
             candidates = find_correction_candidates(token, BASE_DICTIONARY, max_distance=2, top_k=3)
             best_replacement = candidates[0] if candidates else token
 
-            # Добавляем в список найденных ошибок
             errors.append({
                 "id": f"err_{start}_{end}",
                 "word": token,

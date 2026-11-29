@@ -1,3 +1,4 @@
+// Страница журнала истории проверок текстов с возможностью повторной загрузки фрагмента в редактор
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getHistoryApi, clearHistoryApi } from '../services/api';
