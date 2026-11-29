@@ -6,7 +6,8 @@ import time
 import webbrowser
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-PYTHON_EXE = sys.executable
+# Используем рабочий интерпретатор Python со всеми библиотеками
+PYTHON_EXE = r"D:\PyCharm\python.exe" if os.path.exists(r"D:\PyCharm\python.exe") else sys.executable
 
 print("=" * 60)
 print("  Запуск проекта Gramota: Бэкенд (FastAPI) + Фронтенд (React)")

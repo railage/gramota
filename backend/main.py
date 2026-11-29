@@ -14,14 +14,14 @@ from levenshtein import check_text_spelling, BASE_DICTIONARY
 # Импортируем методы базы данных SQLite
 import database
 
-# Создаем само приложение FastAPI
+# переменная экземпляра веб-приложения FastAPI
 app = FastAPI(
     title="Gramota — API автоматической коррекции текстов",
     description="Бэкенд на FastAPI + SQLite: проверяет орфографию через алгоритм Вагнера-Фишера и сохраняет историю в БД.",
     version="1.0.0",
 )
 
-# Настройка CORS: чтобы фронтенд на React (localhost:5173) мог без проблем делать запросы к бэкенду
+# переменная настройки CORS политики для взаимодействия с React
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -30,44 +30,53 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Модели данных (Pydantic) ---
 
+# класс модели входного запроса на проверку текста
 class CheckRequest(BaseModel):
+    # переменная исходного текста для проверки
     text: str = Field(..., description="Текст, который ввел пользователь для проверки")
-    mode: str = Field(default="fast", description="Режим работы: fast (быстрый по словарю) или exact")
-    whitelist: Optional[List[str]] = Field(default=[], description="Список личных слов-исключений пользователя")
-    user_id: Optional[int] = Field(default=1, description="ID пользователя в системе")
+    # переменная режима проверки: fast (быстрый по словарю)
+    mode: str = Field(default="fast", description="Режим работы")
+    # переменная персонального словаря исключений
+    whitelist: Optional[List[str]] = Field(default=[], description="Список исключений")
+    # переменная идентификатора пользователя
+    user_id: Optional[int] = Field(default=1, description="ID пользователя")
 
+
+# класс модели описания одной найденной ошибки
 class ErrorItem(BaseModel):
-    id: str           # уникальный ID ошибки
-    word: str         # слово с опечаткой
-    start: int        # индекс начала слова в исходном тексте
-    end: int          # индекс конца слова в исходном тексте
-    type: str         # категория (например, Опечатка)
-    severity: str     # критичность ошибки
-    message: str      # пояснение для пользователя
-    suggestions: List[str] # список предложенных замен
-    replacement: str  # лучший вариант замены (d=1)
-    rule: str         # название правила
+    id: str           # переменная уникального ID ошибки
+    word: str         # переменная слова с опечаткой
+    start: int        # переменная индекса начала слова
+    end: int          # переменная индекса конца слова
+    type: str         # переменная категории ошибки
+    severity: str     # переменная критичности
+    message: str      # переменная сообщения пользователю
+    suggestions: List[str] # переменная списка предложенных замен
+    replacement: str  # переменная лучшего варианта замены
+    rule: str         # переменная названия правила
 
+
+# класс модели итогового ответа проверки
 class CheckResponse(BaseModel):
-    original_text: str       # текст без изменений
-    errors_count: int        # сколько ошибок нашли
-    execution_time_ms: float # время проверки в миллисекундах
-    algorithm: str           # какой алгоритм использовался
-    session_id: Optional[int] = None # ID сохраненной записи в SQLite
-    errors: List[ErrorItem]  # массив карточек ошибок
+    original_text: str       # переменная исходного текста
+    errors_count: int        # переменная количества найденных ошибок
+    execution_time_ms: float # переменная времени работы алгоритма в миллисекундах
+    algorithm: str           # переменная названия алгоритма
+    session_id: Optional[int] = None # переменная ID записи в SQLite
+    errors: List[ErrorItem]  # переменная массива карточек ошибок
 
+
+# класс модели для добавления или удаления слова в словаре
 class WordPayload(BaseModel):
     word: str
     category: Optional[str] = "термин"
     user_id: Optional[int] = 1
 
-# --- Эндпоинты API ---
 
+# функция эндпоинта проверки статуса сервера
 @app.get("/")
 def root():
-    """Корневой эндпоинт статуса сервиса."""
     return {
         "service": "Gramota Core Engine",
         "status": "online",
@@ -75,9 +84,10 @@ def root():
         "docs_url": "/docs"
     }
 
+
+# функция эндпоинта диагностики жизнеспособности ядра и размера словаря
 @app.get("/api/health")
 def health_check():
-    """Проверка жизнеспособности ядра и объема словаря."""
     return {
         "status": "healthy",
         "dictionary_size": len(BASE_DICTIONARY),
@@ -85,27 +95,26 @@ def health_check():
         "engine": "Wagner-Fischer O(M*N) Dynamic Programming"
     }
 
+
+# функция главного эндпоинта проверки орфографии текста
 @app.post("/api/check", response_model=CheckResponse)
 def check_text(payload: CheckRequest):
-    """
-    Главный аналитический эндпоинт:
-    1. Берет личный словарь пользователя из базы SQLite (или из запроса).
-    2. Прогоняет текст через алгоритм Вагнера-Фишера.
-    3. Автоматически сохраняет результат в таблицу check_sessions и error_logs.
-    """
     import time
+    # переменная времени старта для замера миллисекунд
     start_time = time.perf_counter()
 
-    # Объединяем словарь из базы и переданный в запросе
+    # переменная слов личного словаря пользователя из SQLite
     db_words = database.get_user_dictionary(payload.user_id)
+    # переменная объединенного списка исключений
     combined_whitelist = set(w.lower() for w in (payload.whitelist or [])) | set(w.lower() for w in db_words)
 
-    # Запускаем сам алгоритм поиска ошибок
+    # переменная найденных алгоритмом Вагнера-Фишера ошибок
     found_errors = check_text_spelling(payload.text, user_whitelist=combined_whitelist)
 
+    # переменная затраченного времени работы в мс
     elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
-    # Сохраняем сессию в SQLite
+    # переменная номера сохраненной сессии в базе SQLite
     session_id = None
     try:
         session_id = database.save_check_session(
@@ -127,11 +136,11 @@ def check_text(payload: CheckRequest):
         errors=found_errors
     )
 
-# --- Эндпоинты истории проверок (SQLite) ---
 
+# функция эндпоинта получения журнала истории проверок из SQLite
 @app.get("/api/history")
 def get_history(user_id: int = 1, limit: int = 50):
-    """Возвращает сохраненный журнал проверок из базы SQLite."""
+    # переменная записей истории из SQLite
     records = database.get_check_sessions(user_id=user_id, limit=limit)
     return {
         "user_id": user_id,
@@ -139,17 +148,18 @@ def get_history(user_id: int = 1, limit: int = 50):
         "history": records
     }
 
+
+# функция эндпоинта очистки истории проверок в SQLite
 @app.delete("/api/history")
 def clear_history(user_id: int = 1):
-    """Очищает историю проверок в базе SQLite."""
     database.clear_user_sessions(user_id=user_id)
     return {"status": "success", "message": "История проверок очищена"}
 
-# --- Эндпоинты личного словаря (SQLite) ---
 
+# функция эндпоинта получения личного словаря пользователя из SQLite
 @app.get("/api/dictionary")
 def get_dictionary(user_id: int = 1):
-    """Возвращает личный словарь исключений пользователя из базы SQLite."""
+    # переменная списка слов словаря из SQLite
     words = database.get_user_dictionary(user_id=user_id)
     return {
         "user_id": user_id,
@@ -157,9 +167,10 @@ def get_dictionary(user_id: int = 1):
         "words": words
     }
 
+
+# функция эндпоинта добавления нового слова в словарь SQLite
 @app.post("/api/dictionary/add")
 def add_word(payload: WordPayload):
-    """Добавляет новое слово в персональный словарь пользователя в SQLite."""
     success = database.add_to_user_dictionary(
         user_id=payload.user_id,
         word=payload.word,
@@ -169,16 +180,18 @@ def add_word(payload: WordPayload):
         raise HTTPException(status_code=400, detail="Слово уже существует или недопустимо")
     return {"status": "success", "word": payload.word}
 
+
+# функция эндпоинта удаления слова из словаря SQLite
 @app.delete("/api/dictionary/remove")
 def remove_word(payload: WordPayload):
-    """Удаляет слово из персонального словаря в SQLite."""
     success = database.remove_from_user_dictionary(
         user_id=payload.user_id,
         word=payload.word
     )
     return {"status": "success", "removed": success}
 
-# Запуск локального сервера разработки при прямом вызове python main.py
+
+# функция запуска локального веб-сервера Uvicorn
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

@@ -16,14 +16,16 @@ import NotFoundPage from './pages/NotFoundPage';
 import { DEFAULT_DICTIONARY } from './constants/rules';
 import { getDictionaryApi, addWordApi, removeWordApi } from './services/api';
 
+// главная функция компонента App
 export default function App() {
-  // Личный словарь исключений пользователя
+  // переменная состояния личного словаря исключений пользователя
   const [dictionary, setDictionary] = useState(DEFAULT_DICTIONARY);
+  // переменная состояния связи с базой данных SQLite
   const [isDbConnected, setIsDbConnected] = useState(false);
-  // Активный текст проверки (передается из истории или вводится вручную)
+  // переменная текущего текста для проверки (передается из истории или вводится вручную)
   const [activeText, setActiveText] = useState('Студент пришол на лекцыю вовремя, но забыл дома свою тетрать.');
 
-  // Загружаем личный словарь из базы данных SQLite при старте приложения
+  // хук загрузки личного словаря из базы данных SQLite при монтировании компонента
   useEffect(() => {
     async function fetchDict() {
       try {
@@ -39,7 +41,7 @@ export default function App() {
     fetchDict();
   }, []);
 
-  // Добавление слова в словарь (в состояние и базу SQLite)
+  // функция добавления слова в словарь (обновляет стейт React и пишет в SQLite)
   async function addWord(word) {
     const clean = word.trim();
     if (!clean || dictionary.includes(clean)) return;
@@ -56,7 +58,7 @@ export default function App() {
     }
   }
 
-  // Удаление слова из словаря (из состояния и базы SQLite)
+  // функция удаления слова из словаря (удаляет из стейта и из SQLite)
   async function removeWord(word) {
     setDictionary(prev => prev.filter(w => w !== word));
     try {

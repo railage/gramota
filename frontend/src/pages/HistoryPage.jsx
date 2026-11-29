@@ -3,14 +3,17 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getHistoryApi, clearHistoryApi } from '../services/api';
 
-// Страница журнала истории проверок (синхронизирована с SQLite)
+// главная функция страницы истории проверок
 export default function HistoryPage({ onSelectText }) {
   const navigate = useNavigate();
+  // переменная списка сохраненных записей истории проверок
   const [records, setRecords] = useState([]);
+  // переменная статуса загрузки истории
   const [loading, setLoading] = useState(true);
+  // переменная индикатора синхронизации с базой SQLite
   const [isDbConnected, setIsDbConnected] = useState(false);
 
-  // Загружаем историю из базы данных SQLite при открытии страницы
+  // функция загрузки истории проверок из базы SQLite через API
   async function loadHistory() {
     setLoading(true);
     try {
@@ -18,7 +21,7 @@ export default function HistoryPage({ onSelectText }) {
       setRecords(data);
       setIsDbConnected(true);
     } catch (e) {
-      // Фолбэк на дефолтную моковую историю, если сервер выключен
+      // Резервная демонстрационная запись, если бэкенд не запущен
       setIsDbConnected(false);
       setRecords([
         { 
@@ -34,11 +37,12 @@ export default function HistoryPage({ onSelectText }) {
     }
   }
 
+  // хук первичной загрузки истории при монтировании компонента
   useEffect(() => {
     loadHistory();
   }, []);
 
-  // Очистка истории
+  // функция очистки всей сохраненной истории проверок
   async function handleClear() {
     try {
       await clearHistoryApi(1);
@@ -101,16 +105,26 @@ export default function HistoryPage({ onSelectText }) {
                   <td>{r.text}</td>
                   <td>{r.words} слов</td>
                   <td>
-                    <span style={{ color: (r.errors_count > 0) ? '#fecdd3' : '#bbf7d0' }}>
-                      {r.errors_count > 0 ? `${r.errors_count} ошибок` : '0 ошибок'}
-                    </span>
+                    {r.errors_count > 0 ? (
+                      <span style={{ color: '#fda4af', fontWeight: 500 }}>
+                        {r.errors_count} {r.errors_count === 1 ? 'ошибка' : 'ошибок'}
+                      </span>
+                    ) : (
+                      <span style={{ color: '#86efac', fontWeight: 500 }}>
+                        Без ошибок ✓
+                      </span>
+                    )}
                   </td>
                   <td>
                     <button 
-                      className="btn btn-ios-ghost btn-sm" 
-                      onClick={() => { onSelectText(r.text); navigate('/check'); }}
+                      className="btn btn-sm btn-ios-glass" 
+                      onClick={() => {
+                        if (onSelectText) onSelectText(r.text);
+                        navigate('/check');
+                      }}
+                      title="Загрузить фрагмент в редактор для повторной проверки"
                     >
-                      Открыть
+                      В редактор
                     </button>
                   </td>
                 </tr>

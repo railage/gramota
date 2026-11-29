@@ -4,24 +4,20 @@ import sqlite3
 from datetime import datetime
 from typing import List, Dict, Optional, Any
 
-# Путь к файлу базы данных в каталоге backend/
+# переменная пути к файлу базы данных SQLite на диске
 DB_PATH = os.path.join(os.path.dirname(__file__), "gramota.db")
 
 
+# функция создания подключения к SQLite с поддержкой внешних ключей и строк Row
 def get_connection() -> sqlite3.Connection:
-    """Возвращает соединение с SQLite с поддержкой именованных колонок (Row)."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    # Включаем поддержку внешних ключей в SQLite
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
 
 
+# функция инициализации 4 таблиц БД и создания дефолтного пользователя
 def init_db():
-    """
-    Создает таблицы базы данных строго по ER-диаграмме и заполняет
-    начальными данными пользователя по умолчанию, если база новая.
-    """
     with get_connection() as conn:
         cursor = conn.cursor()
 
@@ -81,7 +77,7 @@ def init_db():
             );
         """)
 
-        # Создаем дефолтного студента, если таблица users пустая
+        # Проверяем, есть ли уже тестовый студент
         cursor.execute("SELECT id FROM users WHERE email = 'student@knrtu.ru'")
         row = cursor.fetchone()
         if not row:
@@ -120,11 +116,11 @@ def init_db():
         conn.commit()
 
 
-# --- Методы для работы с историей проверок ---
-
+# функция сохранения новой сессии проверки текста и найденных ошибок в SQLite
 def save_check_session(user_id: int, raw_text: str, mode: str, exec_time_ms: float, errors: List[Dict[str, Any]]) -> int:
-    """Сохраняет новую сессию проверки и все найденные в ней ошибки."""
+    # переменная количества символов в тексте
     char_count = len(raw_text)
+    # переменная количества слов в тексте
     word_count = len(raw_text.strip().split()) if raw_text.strip() else 0
 
     with get_connection() as conn:
@@ -133,6 +129,7 @@ def save_check_session(user_id: int, raw_text: str, mode: str, exec_time_ms: flo
             INSERT INTO check_sessions (user_id, raw_text, char_count, word_count, mode, exec_time_ms, created_at)
             VALUES (?, ?, ?, ?, ?, ?, datetime('now', 'localtime'))
         """, (user_id, raw_text, char_count, word_count, mode, exec_time_ms))
+        # переменная ID только что созданной сессии
         session_id = cursor.lastrowid
 
         for err in errors:
@@ -152,8 +149,8 @@ def save_check_session(user_id: int, raw_text: str, mode: str, exec_time_ms: flo
         return session_id
 
 
+# функция получения списка сессий проверок пользователя с подсчетом ошибок
 def get_check_sessions(user_id: int = 1, limit: int = 50) -> List[Dict[str, Any]]:
-    """Возвращает историю проверок пользователя с подсчетом найденных ошибок."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -189,18 +186,16 @@ def get_check_sessions(user_id: int = 1, limit: int = 50) -> List[Dict[str, Any]
         return results
 
 
+# функция полной очистки истории проверок пользователя
 def clear_user_sessions(user_id: int = 1):
-    """Очищает историю проверок пользователя."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM check_sessions WHERE user_id = ?", (user_id,))
         conn.commit()
 
 
-# --- Методы для работы со словарем исключений ---
-
+# функция получения списка слов из личного словаря исключений
 def get_user_dictionary(user_id: int = 1) -> List[str]:
-    """Возвращает список слов из личного словаря пользователя."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -211,8 +206,8 @@ def get_user_dictionary(user_id: int = 1) -> List[str]:
         return [row["word"] for row in cursor.fetchall()]
 
 
+# функция добавления нового термина в словарь исключений
 def add_to_user_dictionary(user_id: int, word: str, category: str = "термин") -> bool:
-    """Добавляет слово в личный словарь пользователя."""
     clean_word = word.strip()
     if not clean_word:
         return False
@@ -229,8 +224,8 @@ def add_to_user_dictionary(user_id: int, word: str, category: str = "терми�
             return False
 
 
+# функция удаления термина из личного словаря пользователя
 def remove_from_user_dictionary(user_id: int, word: str) -> bool:
-    """Удаляет слово из личного словаря пользователя."""
     with get_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -241,5 +236,5 @@ def remove_from_user_dictionary(user_id: int, word: str) -> bool:
         return cursor.rowcount > 0
 
 
-# Инициализируем БД при загрузке модуля
+# автоматический запуск инициализации БД при импорте модуля
 init_db()

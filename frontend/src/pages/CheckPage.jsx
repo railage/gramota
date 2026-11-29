@@ -4,22 +4,30 @@ import ErrorCard from '../components/ErrorCard';
 import { checkTextApi } from '../services/api';
 import { INITIAL_RULES } from '../constants/rules';
 
-// Страница интерактивного редактора проверки текста
+// главная функция страницы проверки текста
 export default function CheckPage({ dictionary, addToDictionary, activeText, setActiveText }) {
+  // переменная состояния введенного пользователем текста
   const [text, setText] = useState(activeText || 'Студент пришол на лекцыю вовремя, но забыл дома свою тетрать.');
 
+  // хук синхронизации активного текста при передаче из истории
   useEffect(() => {
     if (activeText) {
       setText(activeText);
     }
   }, [activeText]);
+
+  // переменная режима работы: fast (Вагнер-Фишер) или exact (LLM)
   const [mode, setMode] = useState('fast');
+  // переменная списка найденных ошибок
   const [errors, setErrors] = useState([]);
+  // переменная состояния копирования текста в буфер обмена
   const [copied, setCopied] = useState(false);
+  // переменная состояния индикатора загрузки
   const [loading, setLoading] = useState(false);
+  // переменная статуса активности бэкенда FastAPI
   const [backendActive, setBackendActive] = useState(false);
 
-  // Вызов проверки текста: через FastAPI REST API или локальный резервный движок
+  // функция запуска проверки текста через API бэкенда или локальный движок
   async function runCheck(currentText) {
     if (!currentText.trim()) {
       setErrors([]);
@@ -28,10 +36,11 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
 
     setLoading(true);
     try {
-      // 1. Делаем реальный запрос к бэкенду FastAPI
+      // 1. Делаем реальный сетевой запрос к бэкенду FastAPI
       const data = await checkTextApi(currentText, mode, dictionary);
       setBackendActive(true);
 
+      // переменная адаптированного массива ошибок для отображения в карточках
       const mapped = (data.errors || []).map(err => ({
         wrong: err.word,
         fix: err.replacement,
@@ -59,35 +68,35 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
     }
   }
 
-  // Запуск проверки при первом открытии и смене словаря/режима
+  // хук автозапуска проверки текста при изменении словаря исключений или режима
   useEffect(() => {
     runCheck(text);
   }, [dictionary, mode]);
 
-  // Смена выбранного варианта замены из списка кандидатов
+  // функция выбора альтернативного варианта замены из списка кандидатов
   function handleSelectSuggestion(rule, newFix) {
     setErrors(errors.map(e => e.wrong === rule.wrong ? { ...e, fix: newFix } : e));
   }
 
-  // Принятие одной правки (хирургическая замена)
+  // функция принятия отдельного исправления с точечной заменой в тексте
   function handleAccept(rule) {
     const next = text.replace(new RegExp(rule.wrong, 'gi'), rule.fix);
     setText(next);
     setErrors(errors.filter(e => e.wrong !== rule.wrong));
   }
 
-  // Оставить слово как есть (пропустить)
+  // функция отклонения правки (оставить слово как написал пользователь)
   function handleDismiss(rule) {
     setErrors(errors.filter(e => e.wrong !== rule.wrong));
   }
 
-  // Добавить слово в словарь исключений
+  // функция добавления незнакомого слова в личный словарь исключений
   function handleAddDict(rule) {
     addToDictionary(rule.wrong);
     setErrors(errors.filter(e => e.wrong !== rule.wrong));
   }
 
-  // Исправить все найденные ошибки разом
+  // функция исправления всех найденных ошибок в тексте одним кликом
   function handleFixAll() {
     let next = text;
     errors.forEach(rule => {
@@ -97,7 +106,7 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
     setErrors([]);
   }
 
-  // Копирование готового текста в буфер обмена
+  // функция копирования исправленного текста в буфер обмена
   function copyText() {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
@@ -106,6 +115,7 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
     }
   }
 
+  // переменная подсчета количества слов в тексте
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
 
   return (

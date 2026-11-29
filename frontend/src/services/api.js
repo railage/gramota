@@ -1,12 +1,11 @@
 // Клиентский слой для сетевых запросов к FastAPI бэкенду (проверка текста, история, словарь)
-// Базовый URL нашего бэкенда на FastAPI
+
+// переменная базового адреса нашего бэкенда на FastAPI
 const API_BASE_URL = 'http://127.0.0.1:8000';
 
-/**
- * Проверка текста через FastAPI бэкенд (алгоритм Вагнера-Фишера)
- * Автоматически сохраняет результат в базу SQLite.
- */
+// функция отправки текста на проверку в FastAPI бэкенд
 export async function checkTextApi(text, mode = 'fast', whitelist = [], userId = 1) {
+  // переменная сетевого ответа сервера
   const response = await fetch(`${API_BASE_URL}/api/check`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -25,9 +24,7 @@ export async function checkTextApi(text, mode = 'fast', whitelist = [], userId =
   return await response.json();
 }
 
-/**
- * Получение истории проверок из базы SQLite
- */
+// функция запроса списка сохраненных проверок из SQLite
 export async function getHistoryApi(userId = 1) {
   const response = await fetch(`${API_BASE_URL}/api/history?user_id=${userId}`);
   if (!response.ok) throw new Error('Не удалось получить историю');
@@ -35,9 +32,7 @@ export async function getHistoryApi(userId = 1) {
   return data.history || [];
 }
 
-/**
- * Очистка истории проверок в базе SQLite
- */
+// функция запроса на удаление всех записей истории в SQLite
 export async function clearHistoryApi(userId = 1) {
   const response = await fetch(`${API_BASE_URL}/api/history?user_id=${userId}`, {
     method: 'DELETE'
@@ -46,9 +41,7 @@ export async function clearHistoryApi(userId = 1) {
   return await response.json();
 }
 
-/**
- * Получение личного словаря пользователя из базы SQLite
- */
+// функция загрузки персонального словаря исключений из SQLite
 export async function getDictionaryApi(userId = 1) {
   const response = await fetch(`${API_BASE_URL}/api/dictionary?user_id=${userId}`);
   if (!response.ok) throw new Error('Не удалось получить словарь');
@@ -56,9 +49,7 @@ export async function getDictionaryApi(userId = 1) {
   return data.words || [];
 }
 
-/**
- * Добавление слова в личный словарь базы SQLite
- */
+// функция отправки нового слова в словарь пользователя в SQLite
 export async function addWordApi(word, category = 'термин', userId = 1) {
   const response = await fetch(`${API_BASE_URL}/api/dictionary/add`, {
     method: 'POST',
@@ -69,9 +60,7 @@ export async function addWordApi(word, category = 'термин', userId = 1) {
   return await response.json();
 }
 
-/**
- * Удаление слова из личного словаря в базе SQLite
- */
+// функция отправки запроса на удаление слова из словаря в SQLite
 export async function removeWordApi(word, userId = 1) {
   const response = await fetch(`${API_BASE_URL}/api/dictionary/remove`, {
     method: 'DELETE',
@@ -82,9 +71,7 @@ export async function removeWordApi(word, userId = 1) {
   return await response.json();
 }
 
-/**
- * Проверка здоровья и статуса сервера
- */
+// функция проверки соединения и доступности бэкенда
 export async function checkHealthApi() {
   const response = await fetch(`${API_BASE_URL}/api/health`);
   if (!response.ok) {

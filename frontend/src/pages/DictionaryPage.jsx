@@ -1,10 +1,12 @@
 // Страница личного словаря: добавление и удаление терминов-исключений в виде интерактивных чипов
 import React, { useState } from 'react';
 
-// Страница личного словаря терминов и исключений (синхронизирована с SQLite)
+// главная функция страницы персонального словаря исключений
 export default function DictionaryPage({ dictionary, onRemoveWord, onAddWord, isDbConnected }) {
+  // переменная текстового поля ввода нового слова
   const [val, setVal] = useState('');
 
+  // функция обработки добавления термина при отправке формы
   function handleSubmit(e) {
     e.preventDefault();
     if (!val.trim()) return;
