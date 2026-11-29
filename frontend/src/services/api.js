@@ -79,3 +79,70 @@ export async function checkHealthApi() {
   }
   return await response.json();
 }
+
+// функция получения текущего активного пользователя из памяти браузера
+export function getCurrentUser() {
+  try {
+    const data = localStorage.getItem('gramota_user');
+    if (data) {
+      return JSON.parse(data);
+    }
+  } catch (e) {}
+  return {
+    id: 1,
+    email: 'student@knrtu.ru',
+    full_name: 'Студент ПМИ',
+    role: 'Студент 4 курса'
+  };
+}
+
+// функция сохранения активного пользователя и оповещения компонентов
+export function setCurrentUser(user) {
+  localStorage.setItem('gramota_user', JSON.stringify(user));
+  window.dispatchEvent(new Event('gramota_auth_change'));
+}
+
+// функция выхода из текущего аккаунта
+export function logoutUser() {
+  localStorage.removeItem('gramota_user');
+  window.dispatchEvent(new Event('gramota_auth_change'));
+}
+
+// функция авторизации или регистрации пользователя (онлайн + офлайн фолбэк)
+export async function authApi(email, password = '', name = '', role = 'student') {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, name, role })
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (data.user) {
+        setCurrentUser(data.user);
+        return data.user;
+      }
+    }
+  } catch (e) {
+    console.warn('Сервер бэкенда недоступен, выполняем локальный вход:', e);
+  }
+
+  // Офлайн-фолбэк (для Vercel): детерминированный ID на основе email
+  let hashId = 1;
+  if (email && email.toLowerCase() !== 'student@knrtu.ru') {
+    let hash = 0;
+    for (let i = 0; i < email.length; i++) {
+      hash = (hash << 5) - hash + email.charCodeAt(i);
+      hash |= 0;
+    }
+    hashId = Math.abs(hash % 9000) + 2;
+  }
+  const fallbackUser = {
+    id: hashId,
+    email: email.toLowerCase(),
+    full_name: name || email.split('@')[0],
+    role: role || 'Студент'
+  };
+  setCurrentUser(fallbackUser);
+  return fallbackUser;
+}

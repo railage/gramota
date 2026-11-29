@@ -236,5 +236,33 @@ def remove_from_user_dictionary(user_id: int, word: str) -> bool:
         return cursor.rowcount > 0
 
 
+# функция авторизации или регистрации пользователя по email
+def register_or_login_user(email: str, password_hash: str = "demo_hash", full_name: str = "", role: str = "student") -> Dict[str, Any]:
+    clean_email = email.strip().lower()
+    clean_name = full_name.strip() or clean_email.split("@")[0]
+    with get_connection() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id, email, full_name, role FROM users WHERE lower(email) = ?", (clean_email,))
+        row = cursor.fetchone()
+        if row:
+            cursor.execute("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?", (row["id"],))
+            conn.commit()
+            return dict(row)
+        
+        # Если пользователя еще нет — регистрируем нового
+        cursor.execute("""
+            INSERT INTO users (email, password_hash, full_name, role, created_at, last_login)
+            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        """, (clean_email, password_hash, clean_name, role))
+        new_id = cursor.lastrowid
+        conn.commit()
+        return {
+            "id": new_id,
+            "email": clean_email,
+            "full_name": clean_name,
+            "role": role
+        }
+
+
 # автоматический запуск инициализации БД при импорте модуля
 init_db()

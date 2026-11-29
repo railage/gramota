@@ -14,10 +14,11 @@ import NotFoundPage from './pages/NotFoundPage';
 
 // Импортируем константы и API сервиса
 import { DEFAULT_DICTIONARY } from './constants/rules';
-import { getDictionaryApi, addWordApi, removeWordApi } from './services/api';
+import { getDictionaryApi, addWordApi, removeWordApi, getCurrentUser } from './services/api';
 
 // главная функция компонента App
 export default function App() {
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
   // переменная состояния личного словаря исключений пользователя
   const [dictionary, setDictionary] = useState(DEFAULT_DICTIONARY);
   // переменная состояния связи с базой данных SQLite
@@ -25,33 +26,60 @@ export default function App() {
   // переменная текущего текста для проверки (передается из истории или вводится вручную)
   const [activeText, setActiveText] = useState('Студент пришол на лекцыю вовремя, но забыл дома свою тетрать.');
 
-  // хук загрузки личного словаря из базы данных SQLite при монтировании компонента
-  useEffect(() => {
-    async function fetchDict() {
-      try {
-        const words = await getDictionaryApi(1);
-        if (words && words.length > 0) {
-          setDictionary(words);
-        }
-        setIsDbConnected(true);
-      } catch (e) {
-        setIsDbConnected(false);
+  // функция загрузки словаря активного пользователя
+  async function fetchDict(user) {
+    try {
+      const words = await getDictionaryApi(user.id);
+      if (words && words.length > 0) {
+        setDictionary(words);
+      } else if (user.id === 1) {
+        setDictionary(DEFAULT_DICTIONARY);
+      } else {
+        setDictionary([]);
       }
+      setIsDbConnected(true);
+    } catch (e) {
+      setIsDbConnected(false);
+      try {
+        const local = localStorage.getItem(`gramota_dict_${user.id}`);
+        if (local) {
+          setDictionary(JSON.parse(local));
+          return;
+        }
+      } catch (err) {}
+      setDictionary(user.id === 1 ? DEFAULT_DICTIONARY : []);
     }
-    fetchDict();
+  }
+
+  // хук загрузки личного словаря при монтировании и при смене пользователя
+  useEffect(() => {
+    fetchDict(currentUser);
+
+    function onAuthChange() {
+      const updated = getCurrentUser();
+      setCurrentUser(updated);
+      fetchDict(updated);
+    }
+
+    window.addEventListener('gramota_auth_change', onAuthChange);
+    return () => window.removeEventListener('gramota_auth_change', onAuthChange);
   }, []);
 
   // функция добавления слова в словарь (обновляет стейт React и пишет в SQLite)
   async function addWord(word) {
-    const clean = word.trim();
+    const clean = word.strip ? word.strip() : word.trim();
     if (!clean || dictionary.includes(clean)) return;
 
     // Сначала оптимистично обновляем стейт React
-    setDictionary(prev => [...prev, clean]);
+    const updated = [...dictionary, clean];
+    setDictionary(updated);
+    try {
+      localStorage.setItem(`gramota_dict_${currentUser.id}`, JSON.stringify(updated));
+    } catch (e) {}
 
     // Затем синхронизируем с SQLite
     try {
-      await addWordApi(clean, 'термин', 1);
+      await addWordApi(clean, 'термин', currentUser.id);
       setIsDbConnected(true);
     } catch (e) {
       // Работаем локально, если сервер недоступен
@@ -60,9 +88,13 @@ export default function App() {
 
   // функция удаления слова из словаря (удаляет из стейта и из SQLite)
   async function removeWord(word) {
-    setDictionary(prev => prev.filter(w => w !== word));
+    const updated = dictionary.filter(w => w !== word);
+    setDictionary(updated);
     try {
-      await removeWordApi(word, 1);
+      localStorage.setItem(`gramota_dict_${currentUser.id}`, JSON.stringify(updated));
+    } catch (e) {}
+    try {
+      await removeWordApi(word, currentUser.id);
       setIsDbConnected(true);
     } catch (e) {
       // Работаем локально

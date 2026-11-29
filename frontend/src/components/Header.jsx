@@ -1,21 +1,31 @@
 // Компонент шапки сайта: навигация по маршрутам, логотип и выпадающее меню кабинета
 import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
+import { getCurrentUser, logoutUser } from '../services/api';
 
 // Компонент шапки сайта: навигация, логотип и личный кабинет
 export default function Header() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [user, setUser] = useState(getCurrentUser());
   const navigate = useNavigate();
 
-  // Закрытие выпадающего меню при клике в любое другое место
+  // Отслеживание изменений авторизации и закрытие меню
   useEffect(() => {
+    function handleAuthChange() {
+      setUser(getCurrentUser());
+    }
+    window.addEventListener('gramota_auth_change', handleAuthChange);
+
     function handleClickOutside(e) {
       if (!e.target.closest('.user-profile-badge') && !e.target.closest('.user-dropdown-menu')) {
         setUserMenuOpen(false);
       }
     }
     document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
+    return () => {
+      window.removeEventListener('gramota_auth_change', handleAuthChange);
+      document.removeEventListener('click', handleClickOutside);
+    };
   }, []);
 
   return (
@@ -70,15 +80,15 @@ export default function Header() {
           {userMenuOpen && (
             <div className="user-dropdown-menu">
               <div className="user-info-row">
-                <span className="user-name">Студент ПМИ</span>
-                <span className="user-sub">student@knrtu.ru • КНИТУ</span>
+                <span className="user-name">{user.full_name || 'Студент'}</span>
+                <span className="user-sub">{user.email} • {user.role || 'КНИТУ'}</span>
               </div>
               <button className="dropdown-link-btn" onClick={() => { navigate('/auth'); setUserMenuOpen(false); }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                   <circle cx="12" cy="7" r="4"/>
                 </svg>
-                Профиль и авторизация
+                Сменить аккаунт / Профиль
               </button>
               <button className="dropdown-link-btn" onClick={() => { navigate('/dictionary'); setUserMenuOpen(false); }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#bae6fd" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -94,13 +104,13 @@ export default function Header() {
                 </svg>
                 Журнал проверок
               </button>
-              <button className="dropdown-link-btn" onClick={() => { alert('Выход из сессии'); setUserMenuOpen(false); }} style={{ color: '#fda4af' }}>
+              <button className="dropdown-link-btn" onClick={() => { logoutUser(); setUserMenuOpen(false); navigate('/auth'); }} style={{ color: '#fda4af' }}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fda4af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                   <polyline points="16 17 21 12 16 7"/>
                   <line x1="21" y1="12" x2="9" y2="12"/>
                 </svg>
-                Выйти
+                Выйти из аккаунта
               </button>
             </div>
           )}

@@ -1,7 +1,7 @@
 // Страница редактора текста: двусторонний ввод, пословный анализ, карточки правок и пакетное исправление
 import React, { useState, useEffect } from 'react';
 import ErrorCard from '../components/ErrorCard';
-import { checkTextApi } from '../services/api';
+import { checkTextApi, getCurrentUser } from '../services/api';
 import { INITIAL_RULES } from '../constants/rules';
 
 // главная функция страницы проверки текста
@@ -35,9 +35,10 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
     }
 
     setLoading(true);
+    const user = getCurrentUser();
     try {
-      // 1. Делаем реальный сетевой запрос к бэкенду FastAPI
-      const data = await checkTextApi(currentText, mode, dictionary);
+      // 1. Делаем реальный сетевой запрос к бэкенду FastAPI с ID активного пользователя
+      const data = await checkTextApi(currentText, mode, dictionary, user.id);
       setBackendActive(true);
 
       // переменная адаптированного массива ошибок для отображения в карточках
@@ -63,6 +64,20 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
         }
       });
       setErrors(list);
+
+      // Сохраняем сессию в изолированную историю пользователя
+      try {
+        const key = `gramota_history_${user.id}`;
+        const prev = JSON.parse(localStorage.getItem(key) || '[]');
+        const newRecord = {
+          id: Date.now(),
+          date: new Date().toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }),
+          text: currentText,
+          words: currentText.trim().split(/\s+/).length,
+          errors_count: list.length
+        };
+        localStorage.setItem(key, JSON.stringify([newRecord, ...prev.slice(0, 49)]));
+      } catch (err) {}
     } finally {
       setLoading(false);
     }

@@ -74,6 +74,14 @@ class WordPayload(BaseModel):
     user_id: Optional[int] = 1
 
 
+# класс модели запроса авторизации или регистрации пользователя
+class AuthPayload(BaseModel):
+    email: str
+    password: Optional[str] = ""
+    name: Optional[str] = ""
+    role: Optional[str] = "student"
+
+
 # функция эндпоинта проверки статуса сервера
 @app.get("/")
 def root():
@@ -189,6 +197,18 @@ def remove_word(payload: WordPayload):
         word=payload.word
     )
     return {"status": "success", "removed": success}
+
+
+# функция эндпоинта авторизации и регистрации пользователя в SQLite
+@app.post("/api/auth")
+def auth_user(payload: AuthPayload):
+    user = database.register_or_login_user(
+        email=payload.email,
+        password_hash=payload.password or "demo_hash",
+        full_name=payload.name or "",
+        role=payload.role or "student"
+    )
+    return {"status": "success", "user": user}
 
 
 # функция запуска локального веб-сервера Uvicorn

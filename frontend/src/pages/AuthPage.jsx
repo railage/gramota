@@ -1,24 +1,41 @@
 // Страница личного кабинета: авторизация, профиль студента и переключение аккаунта
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authApi, getCurrentUser } from '../services/api';
 
 // Страница личного кабинета, входа и регистрации пользователя
 export default function AuthPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState('login'); // 'login' | 'register'
-  const [email, setEmail] = useState('student@knrtu.ru');
+  
+  const currentUser = getCurrentUser();
+  const [email, setEmail] = useState(currentUser.email || 'student@knrtu.ru');
   const [password, setPassword] = useState('••••••••');
-  const [name, setName] = useState('Студент ПМИ');
-  const [role, setRole] = useState('Студент 4 курса');
+  const [name, setName] = useState(currentUser.full_name || 'Студент ПМИ');
+  const [role, setRole] = useState(currentUser.role || 'Студент 4 курса');
   const [savedMsg, setSavedMsg] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    setSavedMsg(true);
-    setTimeout(() => {
-      setSavedMsg(false);
-      navigate('/check');
-    }, 1200);
+    setLoading(true);
+    try {
+      await authApi(email, password, name, role);
+      setSavedMsg(true);
+      setTimeout(() => {
+        setSavedMsg(false);
+        navigate('/check');
+      }, 1000);
+    } catch (err) {
+      console.error(err);
+      setSavedMsg(true);
+      setTimeout(() => {
+        setSavedMsg(false);
+        navigate('/check');
+      }, 1000);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

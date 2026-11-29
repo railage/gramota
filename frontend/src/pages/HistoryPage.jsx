@@ -1,11 +1,12 @@
 // Страница журнала истории проверок текстов с возможностью повторной загрузки фрагмента в редактор
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getHistoryApi, clearHistoryApi } from '../services/api';
+import { getHistoryApi, clearHistoryApi, getCurrentUser } from '../services/api';
 
 // главная функция страницы истории проверок
 export default function HistoryPage({ onSelectText }) {
   const navigate = useNavigate();
+  const [currentUser, setCurrentUser] = useState(getCurrentUser());
   // переменная списка сохраненных записей истории проверок
   const [records, setRecords] = useState([]);
   // переменная статуса загрузки истории
@@ -14,40 +15,63 @@ export default function HistoryPage({ onSelectText }) {
   const [isDbConnected, setIsDbConnected] = useState(false);
 
   // функция загрузки истории проверок из базы SQLite через API
-  async function loadHistory() {
+  async function loadHistory(user = currentUser) {
     setLoading(true);
     try {
-      const data = await getHistoryApi(1);
+      const data = await getHistoryApi(user.id);
       setRecords(data);
       setIsDbConnected(true);
     } catch (e) {
-      // Резервная демонстрационная запись, если бэкенд не запущен
       setIsDbConnected(false);
-      setRecords([
-        { 
-          id: 1, 
-          date: '16.11.2026, 11:15', 
-          text: 'Студент пришол на лекцыю вовремя, но забыл дома свою тетрать.', 
-          words: 9, 
-          errors_count: 3 
+      try {
+        const local = localStorage.getItem(`gramota_history_${user.id}`);
+        if (local) {
+          setRecords(JSON.parse(local));
+          return;
         }
-      ]);
+      } catch (err) {}
+
+      // Для дефолтного аккаунта студента показываем демо-историю, для остальных — чистый список
+      if (user.id === 1) {
+        setRecords([
+          { 
+            id: 1, 
+            date: '16.11.2026, 11:15', 
+            text: 'Студент пришол на лекцыю вовремя, но забыл дома свою тетрать.', 
+            words: 9, 
+            errors_count: 3 
+          }
+        ]);
+      } else {
+        setRecords([]);
+      }
     } finally {
       setLoading(false);
     }
   }
 
-  // хук первичной загрузки истории при монтировании компонента
+  // хук первичной загрузки истории при монтировании и смене аккаунта
   useEffect(() => {
-    loadHistory();
+    loadHistory(currentUser);
+
+    function onAuthChange() {
+      const updated = getCurrentUser();
+      setCurrentUser(updated);
+      loadHistory(updated);
+    }
+
+    window.addEventListener('gramota_auth_change', onAuthChange);
+    return () => window.removeEventListener('gramota_auth_change', onAuthChange);
   }, []);
 
   // функция очистки всей сохраненной истории проверок
   async function handleClear() {
     try {
-      await clearHistoryApi(1);
+      await clearHistoryApi(currentUser.id);
+      localStorage.removeItem(`gramota_history_${currentUser.id}`);
       setRecords([]);
     } catch (e) {
+      localStorage.removeItem(`gramota_history_${currentUser.id}`);
       setRecords([]);
     }
   }
