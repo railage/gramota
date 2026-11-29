@@ -85,28 +85,44 @@ def wagner_fischer_distance(s1: str, s2: str) -> int:
 
     return previous_row[n]
 
+# Типичные орфографические пары чередований в русском языке (аканье, звонкие/глухие, безударные гласные)
+TYPO_PAIRS = {('а', 'о'), ('о', 'а'), ('е', 'и'), ('и', 'е'), ('с', 'з'), ('з', 'с')}
+EQUIV_LETTERS = {'з': 'с', 'с': 'з', 'а': 'о', 'о': 'а', 'е': 'и', 'и': 'е'}
+
 # Функция поиска подходящих замен для ошибочного слова
 def find_correction_candidates(word: str, dictionary: Set[str], max_distance: int = 2, top_k: int = 3) -> List[str]:
     lower_word = word.lower().replace("ё", "е")
     w_len = len(lower_word)
-    candidates: List[Tuple[int, int, int, str]] = []
+    candidates: List[Tuple[int, int, int, int, str]] = []
 
-    # 1. Сначала ищем среди слов с ТАКОЙ ЖЕ первой буквой (95%+ реальных опечаток сохраняют первую букву)
+    # 1. Сначала ищем среди слов с такой же или фонетически близкой первой буквой (с/з, а/о, е/и)
     first_letter = lower_word[0] if lower_word else ""
+    first_letters = {first_letter}
+    if first_letter in EQUIV_LETTERS:
+        first_letters.add(EQUIV_LETTERS[first_letter])
+
     targeted_pool = []
     if first_letter:
-        for l in range(max(1, w_len - max_distance), w_len + max_distance + 1):
-            targeted_pool.extend(WORDS_BY_PREFIX.get((first_letter, l), []))
+        for fl in first_letters:
+            for l in range(max(1, w_len - max_distance), w_len + max_distance + 1):
+                targeted_pool.extend(WORDS_BY_PREFIX.get((fl, l), []))
 
     for dict_word in targeted_pool:
         w_norm = dict_word.replace("ё", "е")
         dist = wagner_fischer_distance(lower_word, w_norm)
         if dist <= max_distance:
-            # -freq_score для сортировки: чем выше частота, тем выше слово
-            freq_score = WORD_FREQUENCY.get(w_norm, 0)
-            candidates.append((dist, 0, -freq_score, dict_word))
+            # Бонус за типичную орфографическую ошибку (аканье а/о, безударные е/и, приставки с/з)
+            phonetic_bonus = 0
+            if len(lower_word) == len(w_norm):
+                diffs = [(c1, c2) for c1, c2 in zip(lower_word, w_norm) if c1 != c2]
+                if len(diffs) == 1 and diffs[0] in TYPO_PAIRS:
+                    phonetic_bonus = 1
 
-    # 2. Если с той же первой буквой ничего не нашли, берем общий пул близких длин
+            first_diff = 0 if (w_norm and w_norm[0] == first_letter) else 1
+            freq_score = WORD_FREQUENCY.get(w_norm, 0)
+            candidates.append((dist, -phonetic_bonus, first_diff, -freq_score, dict_word))
+
+    # 2. Если ничего не нашли, берем общий пул близких длин
     if not candidates:
         general_pool = []
         for l in range(max(1, w_len - 1), w_len + 2):
@@ -117,16 +133,22 @@ def find_correction_candidates(word: str, dictionary: Set[str], max_distance: in
             w_norm = dict_word.replace("ё", "е")
             dist = wagner_fischer_distance(lower_word, w_norm)
             if dist <= max_distance:
+                phonetic_bonus = 0
+                if len(lower_word) == len(w_norm):
+                    diffs = [(c1, c2) for c1, c2 in zip(lower_word, w_norm) if c1 != c2]
+                    if len(diffs) == 1 and diffs[0] in TYPO_PAIRS:
+                        phonetic_bonus = 1
+
                 first_diff = 0 if (w_norm and w_norm[0] == first_letter) else 1
                 freq_score = WORD_FREQUENCY.get(w_norm, 0)
-                candidates.append((dist, first_diff, -freq_score, dict_word))
+                candidates.append((dist, -phonetic_bonus, first_diff, -freq_score, dict_word))
 
-    # Сортируем: 1) расстояние dist, 2) совпадение первой буквы, 3) частотность слова
-    candidates.sort(key=lambda x: (x[0], x[1], x[2]))
+    # Сортируем: 1) расстояние dist, 2) фонетический бонус (-phonetic_bonus), 3) первая буква, 4) частотность
+    candidates.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
 
     results = []
     seen = set()
-    for _, _, _, cand in candidates:
+    for _, _, _, _, cand in candidates:
         cand_norm = cand.lower().replace("ё", "е")
         if cand_norm in seen or cand_norm == lower_word:
             continue

@@ -35,6 +35,7 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
       const mapped = (data.errors || []).map(err => ({
         wrong: err.word,
         fix: err.replacement,
+        suggestions: err.suggestions || [err.replacement],
         type: err.type === 'spelling' ? 'Опечатка (Вагнер-Фишер)' : err.type,
         cls: 'type-typo',
         pos: `${err.start}–${err.end}`,
@@ -62,6 +63,11 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
   useEffect(() => {
     runCheck(text);
   }, [dictionary, mode]);
+
+  // Смена выбранного варианта замены из списка кандидатов
+  function handleSelectSuggestion(rule, newFix) {
+    setErrors(errors.map(e => e.wrong === rule.wrong ? { ...e, fix: newFix } : e));
+  }
 
   // Принятие одной правки (хирургическая замена)
   function handleAccept(rule) {
@@ -203,6 +209,7 @@ export default function CheckPage({ dictionary, addToDictionary, activeText, set
                     onAccept={handleAccept}
                     onDismiss={handleDismiss}
                     onAddToDict={handleAddDict}
+                    onSelectSuggestion={handleSelectSuggestion}
                   />
                 ))
               )}
