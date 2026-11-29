@@ -1,3 +1,4 @@
+# Сборка легковесного Docker-контейнера для бэкенда FastAPI на базе Linux Alpine
 FROM python:3.12-alpine
 
 WORKDIR /app

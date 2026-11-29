@@ -1,3 +1,4 @@
+// Конфигурационный файл сборщика Vite: подключение плагина React для быстрой компиляции JSX
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 

@@ -7,7 +7,17 @@ export const INITIAL_RULES = [
   { wrong: 'тетрать', fix: 'тетрадь', type: 'Парная согласная', cls: 'type-typo' },
   { wrong: 'зделать', fix: 'сделать', type: 'Приставка с-/з-', cls: '' },
   { wrong: 'извените', fix: 'извините', type: 'Орфография', cls: 'type-typo' },
-  { wrong: 'вобще', fix: 'вообще', type: 'Опечатка', cls: 'type-typo' }
+  { wrong: 'вобще', fix: 'вообще', type: 'Опечатка', cls: 'type-typo' },
+  { wrong: 'улеце', fix: 'улице', type: 'Опечатка (Вагнер-Фишер)', cls: 'type-typo' },
+  { wrong: 'снек', fix: 'снег', type: 'Оглушение согласной', cls: 'type-typo' },
+  { wrong: 'нибольшой', fix: 'небольшой', type: 'Безударная гласная', cls: 'type-typo' },
+  { wrong: 'светет', fix: 'светит', type: 'Опечатка (Вагнер-Фишер)', cls: 'type-typo' },
+  { wrong: 'сонце', fix: 'солнце', type: 'Непроизносимая согласная', cls: 'type-typo' },
+  { wrong: 'дила', fix: 'дела', type: 'Опечатка (Вагнер-Фишер)', cls: 'type-typo' },
+  { wrong: 'праходят', fix: 'проходят', type: 'Чередование а/о', cls: 'type-typo' },
+  { wrong: 'уневерситете', fix: 'университете', type: 'Орфография', cls: 'type-typo' },
+  { wrong: 'малако', fix: 'молоко', type: 'Опечатка (Вагнер-Фишер)', cls: 'type-typo' },
+  { wrong: 'превет', fix: 'привет', type: 'Опечатка (Вагнер-Фишер)', cls: 'type-typo' }
 ];
 
 // переменная стартового списка терминов в личном словаре студента
