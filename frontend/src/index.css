@@ -1035,14 +1035,225 @@ main {
   line-height: 1.7;
 }
 
-@media (max-width: 1024px) {
-  .hero-glass-widget {
-    grid-template-columns: 1fr;
-    padding: 36px;
+/* Элементы управления шапки и мобильное меню */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #ffffff;
+  transition: background 0.18s ease;
+}
+
+.mobile-menu-toggle:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.mobile-nav-drawer {
+  position: absolute;
+  top: 74px;
+  left: 12px;
+  right: 12px;
+  background: linear-gradient(160deg, rgba(14, 25, 60, 0.95) 0%, rgba(6, 14, 40, 0.98) 100%);
+  backdrop-filter: blur(48px) saturate(190%);
+  -webkit-backdrop-filter: blur(48px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-top: 1.5px solid rgba(255, 255, 255, 0.60);
+  border-radius: 20px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 24px 50px rgba(0, 4, 24, 0.70);
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+.mobile-nav-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  padding: 11px 16px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.mobile-nav-link:hover, .mobile-nav-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* АДАПТИВНАЯ ВЕРСТКА ПОД ПЛАНШЕТЫ И СМАРТФОНЫ */
+@media (max-width: 960px) {
+  header {
+    padding: 10px 12px 0;
   }
+
+  .header-container {
+    height: 60px;
+    padding: 0 14px;
+    border-radius: 16px;
+    position: relative;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .header-editor-btn {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .user-role-label {
+    display: none;
+  }
+
+  .user-profile-badge {
+    padding: 0 8px;
+    height: 38px;
+  }
+
+  /* Главный блок Hero */
+  .hero-verba-card {
+    padding: 24px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero-verba-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .hero-verba-title {
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  .hero-verba-desc {
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .hero-verba-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .hero-verba-actions .btn {
+    width: 100%;
+  }
+
+  /* Модули алгоритмов в одну колонку */
+  .verba-modules-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .verba-module-card {
+    padding: 20px 18px;
+  }
+
+  .custom-schematic-box svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Редактор текста CheckPage */
+  .editor-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .panel-header > div {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .panel-body {
+    padding: 16px;
+  }
+
+  .textarea-glass {
+    height: 240px;
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  .editor-footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
   .features-widgets-grid,
-  .editor-layout,
+  .hero-glass-widget,
   .about-cards-grid {
     grid-template-columns: 1fr;
+    padding: 24px 18px;
+  }
+
+  .page {
+    padding: 14px 12px 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo-title {
+    font-size: 18px;
+  }
+
+  .hero-verba-title {
+    font-size: 22px;
+  }
+
+  .hero-verba-card {
+    padding: 18px 14px;
+  }
+
+  .demo-sample-box {
+    font-size: 14px;
+    padding: 12px 14px;
+  }
+
+  .demo-fix-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .btn-fix-action {
+    width: 100%;
   }
 }

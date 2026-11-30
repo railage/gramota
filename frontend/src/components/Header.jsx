@@ -6,6 +6,7 @@ import { getCurrentUser, logoutUser } from '../services/api';
 // Компонент шапки сайта: навигация, логотип и личный кабинет
 export default function Header() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState(getCurrentUser());
   const navigate = useNavigate();
 
@@ -20,6 +21,9 @@ export default function Header() {
       if (!e.target.closest('.user-profile-badge') && !e.target.closest('.user-dropdown-menu')) {
         setUserMenuOpen(false);
       }
+      if (!e.target.closest('.mobile-menu-toggle') && !e.target.closest('.mobile-nav-drawer')) {
+        setMobileMenuOpen(false);
+      }
     }
     document.addEventListener('click', handleClickOutside);
     return () => {
@@ -32,7 +36,7 @@ export default function Header() {
     <header>
       <div className="header-container">
         {/* Логотип сервиса Gramota */}
-        <NavLink to="/" className="custom-logo">
+        <NavLink to="/" className="custom-logo" onClick={() => setMobileMenuOpen(false)}>
           <div className="logo-widget">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M4 20L8.5 18.5L19 8L15 4L4.5 14.5L4 20Z" stroke="#ffffff" strokeWidth="1.6" strokeLinejoin="round"/>
@@ -45,8 +49,8 @@ export default function Header() {
           </div>
         </NavLink>
 
-        {/* Навигационное меню из 5 основных разделов */}
-        <nav>
+        {/* Десктопное навигационное меню */}
+        <nav className="desktop-nav">
           <ul>
             <li><NavLink to="/" className={({isActive}) => isActive ? 'nav-btn active' : 'nav-btn'} end>Главная</NavLink></li>
             <li><NavLink to="/check" className={({isActive}) => isActive ? 'nav-btn active' : 'nav-btn'}>Проверка текста</NavLink></li>
@@ -57,14 +61,14 @@ export default function Header() {
         </nav>
 
         {/* Правый блок: кнопка быстрого перехода в редактор и бейдж кабинета */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', position: 'relative' }}>
-          <button className="btn btn-ios-glass" onClick={() => navigate('/check')}>
+        <div className="header-actions">
+          <button className="btn btn-ios-glass header-editor-btn" onClick={() => navigate('/check')}>
             Открыть редактор
           </button>
 
           <div 
             className="user-profile-badge" 
-            onClick={(e) => { e.stopPropagation(); setUserMenuOpen(!userMenuOpen); }}
+            onClick={(e) => { e.stopPropagation(); setUserMenuOpen(!userMenuOpen); setMobileMenuOpen(false); }}
             title="Личный кабинет"
           >
             <div className="user-avatar">
@@ -75,6 +79,28 @@ export default function Header() {
             </div>
             <span className="user-role-label">Кабинет</span>
           </div>
+
+          {/* Кнопка-гамбургер для мобильных экранов */}
+          <button 
+            className="mobile-menu-toggle" 
+            onClick={(e) => { e.stopPropagation(); setMobileMenuOpen(!mobileMenuOpen); setUserMenuOpen(false); }}
+            aria-label="Навигация"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round">
+              {mobileMenuOpen ? (
+                <>
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </>
+              ) : (
+                <>
+                  <line x1="4" y1="7" x2="20" y2="7" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="17" x2="20" y2="17" />
+                </>
+              )}
+            </svg>
+          </button>
 
           {/* Выпадающее меню профиля */}
           {userMenuOpen && (
@@ -115,6 +141,24 @@ export default function Header() {
             </div>
           )}
         </div>
+
+        {/* Мобильная выпадающая шторка навигации */}
+        {mobileMenuOpen && (
+          <div className="mobile-nav-drawer">
+            <NavLink to="/" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>Главная</NavLink>
+            <NavLink to="/check" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>Проверка текста</NavLink>
+            <NavLink to="/history" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>История</NavLink>
+            <NavLink to="/dictionary" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>Словарь</NavLink>
+            <NavLink to="/about" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>Алгоритмы</NavLink>
+            <button 
+              className="btn btn-ios-glass" 
+              style={{ width: '100%', marginTop: '8px' }} 
+              onClick={() => { navigate('/check'); setMobileMenuOpen(false); }}
+            >
+              Открыть редактор
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );
